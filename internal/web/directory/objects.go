@@ -4,11 +4,12 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"strings"
+
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 	objectpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory/objects"
-	"strings"
 )
 
 func (h Handler) Objects(w http.ResponseWriter, r *http.Request) {

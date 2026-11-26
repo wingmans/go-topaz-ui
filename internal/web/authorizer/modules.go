@@ -3,12 +3,13 @@ package authorizer
 import (
 	"net/http"
 	"net/url"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 
 	authorizerpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/authorizer"
 

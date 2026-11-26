@@ -19,6 +19,7 @@ func TestRegisterHandlersOnExistingMux(t *testing.T) {
 	if err != nil {
 		t.Fatalf("register handlers: %v", err)
 	}
+
 	t.Cleanup(func() {
 		if err := cleanup(); err != nil {
 			t.Errorf("close clients: %v", err)
@@ -32,6 +33,7 @@ func TestRegisterHandlersOnExistingMux(t *testing.T) {
 		"/static/css/app.css",
 	} {
 		request := httptest.NewRequest(http.MethodGet, path, nil)
+
 		_, pattern := mux.Handler(request)
 		if pattern == "" {
 			t.Errorf("no handler registered for %q", path)

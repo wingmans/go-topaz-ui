@@ -1,9 +1,10 @@
 package topaz_test
 
 import (
+	"testing"
+
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/topaz"
-	"testing"
 
 	authz "github.com/aserto-dev/go-authorizer/aserto/authorizer/v2"
 )

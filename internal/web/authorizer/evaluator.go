@@ -6,12 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sort"
+	"strings"
+
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/grpcurl"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
-	"sort"
-	"strings"
 
 	authorizerpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/authorizer"
 )
@@ -126,6 +127,7 @@ func authorizerEvaluatorGRPCURL(selection authorizerEvaluatorSelection, canRun b
 	}
 
 	method := "Is"
+
 	switch selection.Operation {
 	case authorizerEvaluatorDecisionTree:
 		method = "DecisionTree"
@@ -152,9 +154,11 @@ func authorizerEvaluatorGRPCPayload(selection authorizerEvaluatorSelection) map[
 	if selection.PolicyPath != "" {
 		policyContext["path"] = selection.PolicyPath
 	}
+
 	if decisions := authorizerEvaluatorDecisions(selection.Decisions); decisions != nil {
 		policyContext["decisions"] = decisions
 	}
+
 	if len(policyContext) > 0 {
 		payload["policy_context"] = policyContext
 	}
@@ -176,12 +180,15 @@ func authorizerEvaluatorGRPCPayload(selection authorizerEvaluatorSelection) map[
 		if selection.Trace {
 			options["trace"] = domain.AuthorizerTraceLevelFull
 		}
+
 		if selection.TraceSummary {
 			options["trace_summary"] = true
 		}
+
 		if selection.Metrics {
 			options["metrics"] = true
 		}
+
 		if len(options) > 0 {
 			payload["options"] = options
 		}

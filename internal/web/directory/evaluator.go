@@ -3,10 +3,11 @@ package directory
 import (
 	"context"
 	"net/http"
+	"sort"
+
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/grpcurl"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
-	"sort"
 
 	evaluatorpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory/evaluator"
 )
@@ -145,6 +146,7 @@ func directoryEvaluatorGRPCURL(selection directoryEvaluatorSelection, canRun boo
 	}
 
 	const service = "aserto.directory.reader.v3.Reader/"
+
 	command := func(method string, payload map[string]any) string {
 		return grpcurl.Command("localhost:9292", service+method, payload)
 	}

@@ -1,12 +1,13 @@
 package directory
 
 import (
+	"slices"
+	"sort"
+
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
 	directorypages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory"
 	evaluatorpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory/evaluator"
-	"slices"
-	"sort"
 )
 
 func manifestTypeOptions(manifest *domain.DirectoryManifest, selected string) []directorypages.TypeOption {

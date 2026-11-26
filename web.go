@@ -22,7 +22,7 @@ func RegisterHandlers(mux *http.ServeMux, cfg *Config) (func() error, error) {
 
 	if err := web.RegisterHandlersWithClient(mux, client); err != nil {
 		if closeErr := closeClients(); closeErr != nil {
-			return nil, fmt.Errorf("register handlers: %w (close clients: %v)", err, closeErr)
+			return nil, fmt.Errorf("register handlers: %w (close clients: %w)", err, closeErr)
 		}
 
 		return nil, err

@@ -5,8 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"time"
+
+	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 
 	"github.com/aserto-dev/go-aserto/ds/v3"
 	common "github.com/aserto-dev/go-directory/aserto/directory/common/v3"

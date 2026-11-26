@@ -4,8 +4,9 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 	"strings"
+
+	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 
 	"github.com/a-h/templ"
 )

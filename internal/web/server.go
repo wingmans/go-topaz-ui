@@ -41,6 +41,7 @@ func ServeWebWithConfig(addr string, cfg *backend.Config, staticFS fs.FS) error 
 	}
 
 	mux := newWebMuxWithStaticHandler(client, http.FileServer(http.FS(staticFS)))
+
 	return serveWeb(addr, mux, closeClients)
 }
 
@@ -70,7 +71,7 @@ func serveWeb(addr string, mux *http.ServeMux, closeClients func() error) error 
 	return server.ListenAndServe()
 }
 
-// RegisterHandlersWithClient registers all handlers given a client
+// RegisterHandlersWithClient registers all handlers given a client.
 func RegisterHandlersWithClient(mux *http.ServeMux, client *backend.Client) error {
 	authorizerHandler := authorizer.NewHandler(client.Authorizer)
 	directoryHandler := directory.NewHandler(client.DirectoryReader, client.DirectoryWriter)

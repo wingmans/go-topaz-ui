@@ -1,8 +1,9 @@
 package topaz_test
 
 import (
-	"github.com/aserto-dev/go-topaz-ui/internal/web/topaz"
 	"testing"
+
+	"github.com/aserto-dev/go-topaz-ui/internal/web/topaz"
 
 	common "github.com/aserto-dev/go-directory/aserto/directory/common/v3"
 )

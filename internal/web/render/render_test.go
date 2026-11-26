@@ -4,11 +4,12 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"testing"
+
 	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
-	"strings"
-	"testing"
 )
 
 // TestPageRenderModeFor tests the response shape selected for browser and HTMX requests.

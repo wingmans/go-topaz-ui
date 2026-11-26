@@ -5,9 +5,10 @@ import (
 	"html"
 	"net/http"
 	"net/http/httptest"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"strings"
 	"testing"
+
+	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 
 	. "github.com/aserto-dev/go-topaz-ui/internal/web/authorizer"
 )

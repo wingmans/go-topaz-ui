@@ -2,9 +2,10 @@ package directory_test
 
 import (
 	"net/http"
+	"testing"
+
 	"github.com/aserto-dev/go-topaz-ui/internal/web/directory"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
-	"testing"
 )
 
 func TestObjectsURL(t *testing.T) {

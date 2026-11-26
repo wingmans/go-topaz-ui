@@ -36,6 +36,7 @@ func (h Handler) Relations(w http.ResponseWriter, r *http.Request) {
 		objectType = ""
 		objectTypeOptions = manifestTypeOptions(manifest, "")
 	}
+
 	if objectType == "" {
 		objectID = ""
 		relation = ""
@@ -45,6 +46,7 @@ func (h Handler) Relations(w http.ResponseWriter, r *http.Request) {
 		subjectType = ""
 		subjectTypeOptions = manifestTypeOptions(manifest, "")
 	}
+
 	if subjectType == "" {
 		subjectID = ""
 		subjectRelation = ""

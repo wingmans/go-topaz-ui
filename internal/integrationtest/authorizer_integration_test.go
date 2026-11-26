@@ -4,9 +4,10 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"testing"
 	"time"
+
+	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 
 	topaz "github.com/aserto-dev/go-topaz-ui/internal/web/topaz"
 

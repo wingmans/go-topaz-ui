@@ -87,6 +87,7 @@ func NewFromConfig(cfg *Config) (*Client, func() error, error) {
 	if err != nil {
 		return nil, nil, fmt.Errorf("create authorizer gRPC client: %w", err)
 	}
+
 	authorizerClient := az.FromConnection(authorizerConn)
 
 	directoryClient, err := (&ds.Config{Config: &cfg.Directory}).Connect()
