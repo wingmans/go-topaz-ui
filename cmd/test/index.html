@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Command button test</title>
+  <link rel="stylesheet" href="command-button.css">
+</head>
+<body>
+  <h1>Command button test</h1>
+
+  <h2>Tool selector + Execute</h2>
+  <form class="controls mode-controls">
+    <div class="tool-select">
+      <select name="tool" aria-label="Execution tool">
+        <option value="grpcurl">grpcurl</option>
+        <option value="curl">curl</option>
+      </select>
+    </div>
+    <button class="execute" type="submit"><span class="play" aria-hidden="true"></span>Execute</button>
+  </form>
+
+  <h2>Split button</h2>
+  <form>
+    <input type="hidden" name="tool" value="grpcurl">
+    <div class="controls split-controls">
+      <button class="run" type="submit"><span class="terminal" aria-hidden="true"></span><span id="run-label">Run grpcurl</span></button>
+      <button class="tool-toggle" type="button" id="tool-toggle" popovertarget="tool-options" aria-label="Choose execution tool"><span class="chevron" aria-hidden="true"></span></button>
+    </div>
+    <div id="tool-options" popover>
+      <button type="button" value="grpcurl">grpcurl</button>
+      <button type="button" value="curl">curl</button>
+    </div>
+  </form>
+
+  <p><output id="result">Choose a tool and try either button.</output></p>
+
+  <script>
+    const result = document.querySelector('#result');
+    for (const form of document.forms) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        result.textContent = 'Would run ' + new FormData(form).get('tool') + '.';
+      });
+    }
+
+    const toolOptions = document.querySelector('#tool-options');
+    const splitButtonTool = toolOptions.closest('form').elements.namedItem('tool');
+    const runLabel = document.querySelector('#run-label');
+    const toolToggle = document.querySelector('#tool-toggle');
+    for (const option of toolOptions.querySelectorAll('button')) {
+      option.addEventListener('click', () => {
+        splitButtonTool.value = option.value;
+        runLabel.textContent = 'Run ' + option.value;
+        toolOptions.hidePopover();
+        toolToggle.focus();
+      });
+    }
+  </script>
+</body>
+</html>
