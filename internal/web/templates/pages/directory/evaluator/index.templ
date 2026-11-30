@@ -16,7 +16,7 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 			method="get"
 			hx-get="/ui/directory/evaluator"
 			hx-target="#content"
-			hx-trigger="change from:select"
+			hx-trigger="change from:select, submit"
 			hx-swap="innerHTML"
 			hx-push-url="true"
 		>

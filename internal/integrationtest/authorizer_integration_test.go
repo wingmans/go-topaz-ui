@@ -15,6 +15,7 @@ import (
 	"github.com/aserto-dev/go-aserto/az"
 )
 
+// TestAuthorizerIntegration tests the integration with the Authorizer service.
 func TestAuthorizerIntegration(t *testing.T) {
 	if os.Getenv("PLANBEE_RUN_TOPAZ_INTEGRATION") != "1" {
 		t.Skip("set PLANBEE_RUN_TOPAZ_INTEGRATION=1 to test against a running local Topaz")
@@ -74,6 +75,7 @@ func TestAuthorizerIntegration(t *testing.T) {
 	}
 }
 
+// integrationCACertPath returns the path to the integration CA certificate.
 func integrationCACertPath() (string, error) {
 	if path := os.Getenv("PLANBEE_GRPC_CA_CERT"); path != "" {
 		return path, nil

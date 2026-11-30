@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strconv"
 
+	"github.com/aserto-dev/go-topaz-ui/internal/web/backend"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/requestcommand"
@@ -66,6 +67,7 @@ func emptyDirectoryEvaluatorView(r *http.Request) evaluatorpages.EvaluatorView {
 func (h Handler) newEvaluatorView(
 	r *http.Request, manifest *domain.DirectoryManifest,
 ) (evaluatorpages.EvaluatorView, requestcommand.Commands, error) {
+	ctx := backend.RequestContext(r)
 	query := r.URL.Query()
 	request := selectedDirectoryEvaluatorRequest(query.Get("request"))
 	manifestTypes := directoryManifestTypes(manifest)
@@ -75,7 +77,7 @@ func (h Handler) newEvaluatorView(
 
 	showObjectType, showObjectID, showSubject, showRelation := directoryEvaluatorVisibility(request)
 
-	objects, subjects, err := h.fetchEvaluatorOptions(r.Context(), request, objectType, subjectType, showObjectID, showSubject)
+	objects, subjects, err := h.fetchEvaluatorOptions(ctx, request, objectType, subjectType, showObjectID, showSubject)
 	if err != nil {
 		return evaluatorpages.EvaluatorView{}, requestcommand.Commands{}, err
 	}
@@ -105,7 +107,7 @@ func (h Handler) newEvaluatorView(
 	if query.Get("run") == "1" && canRun {
 		commands = directoryEvaluatorCommands(selection)
 
-		result, err = h.runEvaluatorRequest(r.Context(), selection)
+		result, err = h.runEvaluatorRequest(ctx, selection)
 		if err != nil {
 			runError = err.Error()
 		}
@@ -142,7 +144,7 @@ func (h Handler) newEvaluatorView(
 		Error:          runError,
 	}
 
-	return view, commands, nil
+	return view, commands, err
 }
 
 func directoryEvaluatorCommands(selection directoryEvaluatorSelection) requestcommand.Commands {

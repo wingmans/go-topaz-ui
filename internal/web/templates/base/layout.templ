@@ -12,6 +12,7 @@ templ IndexPage(activeSection string, theme string, workspace templpkg.Component
 		<head>
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<meta name="htmx-config" content='{"defaultTimeout":15000}'/>
 			<title>Topaz Relations</title>
 			<link rel="icon" type="image/svg+xml" href="/static/image/planb_logo.svg"/>
 			<link rel="stylesheet" href="/static/css/app.css"/>
@@ -28,7 +29,7 @@ templ IndexPage(activeSection string, theme string, workspace templpkg.Component
 			<script src="/static/js/app.js" defer></script>
 		</head>
 		<body>
-			<div class="app-shell">
+			<div class="app-shell" hx-indicator:inherited="#app-pending">
 				<header class="topbar">
 					<div class="topbar-left">
 						<a class="brand" href="/ui/authorizer/modules">
@@ -58,13 +59,26 @@ templ IndexPage(activeSection string, theme string, workspace templpkg.Component
 							</a>
 						</nav>
 					</div>
+					<span id="app-pending" class="htmx-indicator request-progress" role="status">Waiting for Topaz…</span>
 				</header>
+				<div id="app-feedback" aria-live="polite" aria-atomic="true"></div>
 				<div id="workspace" class="workspace">
 					@workspace
 				</div>
 			</div>
+			@browserErrorTemplates("unreachable", "Couldn’t reach the app.")
+			@browserErrorTemplates("timeout", "The app didn’t respond in time.")
 		</body>
 	</html>
+}
+
+templ browserErrorTemplates(kind string, title string) {
+	<template id={ "app-" + kind + "-read" }>
+		@partials.FeedbackMessage(title, partials.StaleUpdateDetail)
+	</template>
+	<template id={ "app-" + kind + "-write" }>
+		@partials.FeedbackMessage(title, partials.UnconfirmedWriteDetail)
+	</template>
 }
 
 templ DirectoryWorkspace(active string, content templpkg.Component, toolbar templpkg.Component) {

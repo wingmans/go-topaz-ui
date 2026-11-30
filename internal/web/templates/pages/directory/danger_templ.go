@@ -91,7 +91,15 @@ func DangerZonePage(deleteURL string, success string, errorMessage string) templ
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" hx-target=\"#content\" hx-swap=\"innerHTML\"><div class=\"modal-header\"><h2 id=\"delete-directory-title\">Delete directory</h2><button class=\"icon-button\" type=\"button\" data-close-delete-directory>×</button></div><div class=\"modal-body\"><p>This permanently deletes the directory model and all directory data. This action cannot be undone.</p></div><div class=\"modal-footer\"><button class=\"button\" type=\"button\" data-close-delete-directory>Cancel</button> <button class=\"button button-danger\" type=\"submit\">Delete directory</button></div></form></dialog></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" hx-target=\"#content\" hx-swap=\"innerHTML\" hx-indicator=\"closest dialog\"><div class=\"modal-header\"><h2 id=\"delete-directory-title\">Delete directory</h2><button class=\"icon-button\" type=\"button\" data-close-delete-directory>×</button></div><div class=\"modal-body\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = partials.DialogFeedback("delete-directory-dialog").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<p>This permanently deletes the directory model and all directory data. This action cannot be undone.</p></div><div class=\"modal-footer\"><button class=\"button\" type=\"button\" data-close-delete-directory>Cancel</button> <button class=\"button button-danger\" type=\"submit\">Delete directory</button></div></form></dialog></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

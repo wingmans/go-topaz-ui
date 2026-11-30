@@ -9,6 +9,7 @@ type JSONLine struct {
 	Tokens []JSONToken
 }
 
+// JSONToken represents a single token in a JSON line, used for syntax highlighting.
 type JSONToken struct {
 	Text  string
 	Class string
@@ -23,6 +24,7 @@ func PrettyJSON(value any) string {
 	return string(encoded)
 }
 
+// HighlightJSON takes a raw JSON string and returns a slice of JSONLine, where each line is tokenized for syntax highlighting.
 func HighlightJSON(raw string) []JSONLine {
 	lines := strings.Split(raw, "\n")
 	result := make([]JSONLine, 0, len(lines))
@@ -34,6 +36,7 @@ func HighlightJSON(raw string) []JSONLine {
 	return result
 }
 
+// highlightJSONLine takes a single line of JSON and returns a slice of JSONToken for syntax highlighting.
 func highlightJSONLine(line string) []JSONToken {
 	if line == "" {
 		return []JSONToken{{Text: "\n", Class: "json-token"}}

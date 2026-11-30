@@ -21,6 +21,7 @@ const (
 	directoryObjectsPath    = "/ui/directory/objects"
 	authorizerModulesPath   = "/ui/authorizer/modules"
 	authorizerEvaluatorPath = "/ui/authorizer/evaluator"
+	topazRequestTimeout     = 8 * time.Second
 )
 
 func ServeWeb(addr string) error {
@@ -73,21 +74,25 @@ func serveWeb(addr string, mux *http.ServeMux, closeClients func() error) error 
 
 // RegisterHandlersWithClient registers all handlers given a client.
 func RegisterHandlersWithClient(mux *http.ServeMux, client *backend.Client) error {
+	registerHandlers(mux, client, topazRequestTimeout)
+
+	return nil
+}
+
+func registerHandlers(mux *http.ServeMux, client *backend.Client, timeout time.Duration) {
 	authorizerHandler := authorizer.NewHandler(client.Authorizer)
 	directoryHandler := directory.NewHandler(client.DirectoryReader, client.DirectoryWriter)
 
 	mux.HandleFunc(directoryPath, redirectToDirectoryModel)
 	mux.HandleFunc(directoryPath+"/", redirectToDirectoryModel)
-	mux.HandleFunc(authorizerEvaluatorPath, authorizerHandler.Evaluator)
-	mux.HandleFunc(authorizerModulesPath, authorizerHandler.Modules)
-	mux.HandleFunc(directoryDangerPath, directoryHandler.DangerZone)
-	mux.HandleFunc(directoryDangerZonePath, directoryHandler.DangerZone)
-	mux.HandleFunc(directoryEvaluatorPath, directoryHandler.Evaluator)
-	mux.HandleFunc(directoryModelPath, directoryHandler.Model)
-	mux.HandleFunc(directoryObjectsPath, directoryHandler.Objects)
-	mux.HandleFunc(directoryRelationsPath, directoryHandler.Relations)
-
-	return nil
+	mux.HandleFunc(authorizerEvaluatorPath, backend.WithRequestDeadline(authorizerHandler.Evaluator, timeout))
+	mux.HandleFunc(authorizerModulesPath, backend.WithRequestDeadline(authorizerHandler.Modules, timeout))
+	mux.HandleFunc(directoryDangerPath, backend.WithRequestDeadline(directoryHandler.DangerZone, timeout))
+	mux.HandleFunc(directoryDangerZonePath, backend.WithRequestDeadline(directoryHandler.DangerZone, timeout))
+	mux.HandleFunc(directoryEvaluatorPath, backend.WithRequestDeadline(directoryHandler.Evaluator, timeout))
+	mux.HandleFunc(directoryModelPath, backend.WithRequestDeadline(directoryHandler.Model, timeout))
+	mux.HandleFunc(directoryObjectsPath, backend.WithRequestDeadline(directoryHandler.Objects, timeout))
+	mux.HandleFunc(directoryRelationsPath, backend.WithRequestDeadline(directoryHandler.Relations, timeout))
 }
 
 func newWebMux(client *backend.Client) *http.ServeMux {
@@ -100,19 +105,7 @@ func newWebMuxWithStaticHandler(client *backend.Client, staticHandler http.Handl
 	mux.Handle("/static/", staticHandler)
 	mux.HandleFunc("/", handleIndex)
 
-	authorizerHandler := authorizer.NewHandler(client.Authorizer)
-	directoryHandler := directory.NewHandler(client.DirectoryReader, client.DirectoryWriter)
-
-	mux.HandleFunc(directoryPath, redirectToDirectoryModel)
-	mux.HandleFunc(directoryPath+"/", redirectToDirectoryModel)
-	mux.HandleFunc(authorizerEvaluatorPath, authorizerHandler.Evaluator)
-	mux.HandleFunc(authorizerModulesPath, authorizerHandler.Modules)
-	mux.HandleFunc(directoryDangerPath, directoryHandler.DangerZone)
-	mux.HandleFunc(directoryDangerZonePath, directoryHandler.DangerZone)
-	mux.HandleFunc(directoryEvaluatorPath, directoryHandler.Evaluator)
-	mux.HandleFunc(directoryModelPath, directoryHandler.Model)
-	mux.HandleFunc(directoryObjectsPath, directoryHandler.Objects)
-	mux.HandleFunc(directoryRelationsPath, directoryHandler.Relations)
+	registerHandlers(mux, client, topazRequestTimeout)
 
 	return mux
 }

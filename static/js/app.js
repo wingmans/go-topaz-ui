@@ -1,16 +1,67 @@
-// Sidebar navigation targets #content, so HTMX leaves the sidebar mounted while
-// must keep here unfortunately.
-// It means keeping the sidebar highlight in sync after HTMX replaces only the page content.
-// Example:
-// 1. You are on Directory → Model.
-// 2. You click Directory → Relations.
-// 3. HTMX replaces only #content.
-// 4. The sidebar is not re-rendered, so it still has Model marked active.
-const activateMenuPath = (selectedPath) => {
-	document.querySelectorAll(".menu-item").forEach((menuItem) => {
-		menuItem.classList.toggle("active", menuItem.getAttribute("hx-get") === selectedPath);
+const appFeedback = () => document.getElementById("app-feedback");
+
+// appFeedback returns the main feedback container element.
+function updateNavigation(path) {
+	const section = path.split("/")[2];
+	document.querySelectorAll(".app-switch[hx-get]").forEach((button) => {
+		button.classList.toggle("active", button.getAttribute("hx-get").startsWith(`/ui/${section}/`));
 	});
-};
+	document.querySelectorAll(".menu-item").forEach((menuItem) => {
+		menuItem.classList.toggle("active", menuItem.getAttribute("hx-get") === path);
+	});
+}
+
+// updateNavigation updates the active state of navigation buttons and menu items based on the current path.
+// It takes the current path and toggles the "active" class on the corresponding navigation elements.
+document.addEventListener("htmx:after:request", (event) => {
+	const ctx = event.detail.ctx;
+	const feedback = ctx.hx.retarget;
+	if (feedback?.endsWith("-dialog-feedback") && !document.querySelector(feedback)?.closest("dialog[open]")) {
+		ctx.hx.retarget = "#app-feedback";
+	}
+});
+
+// Update navigation after a successful swap.
+// This ensures that the navigation reflects the current section and active menu item.
+document.addEventListener("htmx:after:swap", (event) => {
+	const ctx = event.detail.ctx;
+	const target = ctx.target;
+	const mainSwap = target === "#content" || target === "#workspace" || target?.matches?.("#content, #workspace");
+	if (ctx.response?.status >= 400 || !mainSwap) {
+		return;
+	}
+
+	appFeedback()?.replaceChildren();
+	updateNavigation(new URL(ctx.response?.raw?.url || ctx.request.action, document.baseURI).pathname);
+});
+
+// Handle global HTMX errors and display appropriate feedback messages.
+document.addEventListener("htmx:error", (event) => {
+	const { ctx, error } = event.detail;
+	if (!ctx?.sourceElement?.isConnected || typeof ctx.text === "string") {
+		return;
+	}
+
+	const timedOut = error.name === "AbortError";
+	if (!timedOut && error.name !== "TypeError") {
+		return;
+	}
+	if (timedOut && ctx.request.headers["HX-History-Restore-Request"]) {
+		const url = new URL(ctx.request.action, document.baseURI);
+		if (url.pathname + url.search !== location.pathname + location.search) {
+			return;
+		}
+	}
+
+	const dialog = ctx.sourceElement.closest("dialog[open]");
+	const feedback = dialog?.querySelector(".dialog-feedback") || appFeedback();
+	const kind = timedOut ? "timeout" : "unreachable";
+	const action = ["GET", "HEAD"].includes(ctx.request.method) ? "read" : "write";
+	const template = document.getElementById(`app-${kind}-${action}`);
+	if (template) {
+		feedback?.replaceChildren(template.content.cloneNode(true));
+	}
+});
 
 async function handleCopyCommand(event) {
 	const group = event.currentTarget;
@@ -43,6 +94,7 @@ async function handleCopyCommand(event) {
 	}
 }
 
+// Handle clicks for opening and closing dialogs.
 document.body.addEventListener("click", (event) => {
 	const openObjectsDialog = event.target.closest("[data-open-objects-dialog]");
 	if (openObjectsDialog) {
@@ -78,22 +130,5 @@ document.body.addEventListener("click", (event) => {
 	const deleteDirectoryDialog = event.target.closest("[data-delete-directory-dialog]");
 	if (deleteDirectoryDialog && event.target === deleteDirectoryDialog) {
 		deleteDirectoryDialog.close();
-		return;
 	}
-
-	const appSwitch = event.target.closest(".app-switch[hx-get]");
-	if (appSwitch) {
-		document.querySelectorAll(".app-switch").forEach((switchButton) => {
-			switchButton.classList.toggle("active", switchButton === appSwitch);
-		});
-	}
-
-	const item = event.target.closest(".menu-item[hx-get]");
-	if (!item) {
-		return;
-	}
-
-	const selectedPath = item.getAttribute("hx-get");
-	activateMenuPath(selectedPath);
-
 });

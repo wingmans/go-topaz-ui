@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/aserto-dev/go-topaz-ui/internal/web/backend"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
@@ -11,7 +12,7 @@ import (
 )
 
 func (h Handler) Relations(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
+	ctx := backend.RequestContext(r)
 	objectType := r.URL.Query().Get("object_type")
 	objectID := r.URL.Query().Get("object_id")
 	relation := r.URL.Query().Get("relation")
@@ -23,7 +24,7 @@ func (h Handler) Relations(w http.ResponseWriter, r *http.Request) {
 
 	manifest, err := h.reader.GetManifest(ctx)
 	if err != nil {
-		h.renderRelationsLoadError(w, r, err.Error(), isPagingRequest)
+		h.renderRelationsLoadError(w, r, err, isPagingRequest)
 
 		return
 	}
@@ -67,7 +68,7 @@ func (h Handler) Relations(w http.ResponseWriter, r *http.Request) {
 
 	relations, err := h.reader.GetRelations(ctx, objectType, objectID, relation, subjectType, subjectID, subjectRelation, pageToken)
 	if err != nil {
-		h.renderRelationsLoadError(w, r, err.Error(), isPagingRequest)
+		h.renderRelationsLoadError(w, r, err, isPagingRequest)
 
 		return
 	}
@@ -88,14 +89,19 @@ func (h Handler) Relations(w http.ResponseWriter, r *http.Request) {
 		base.SectionActions(r.URL.RequestURI(), "#content"))
 }
 
-func (h Handler) renderRelationsLoadError(w http.ResponseWriter, r *http.Request, message string, isPagingRequest bool) {
+// renderRelationsLoadError handles the rendering of errors that occur while loading relations, including paging requests.
+func (h Handler) renderRelationsLoadError(w http.ResponseWriter, r *http.Request, err error, isPagingRequest bool) {
+	if render.TopazFailure(w, r, err, "directory", "relations", "", render.ReadOnly) {
+		return
+	}
+
 	if isPagingRequest {
-		render.Render(w, r, directorypages.RelationsRowsError(message))
+		render.Render(w, r, directorypages.RelationsRowsError(err.Error()))
 
 		return
 	}
 
-	h.renderContent(w, r, "relations", directorypages.RelationsError(message), base.SectionActions(r.URL.RequestURI(), "#content"))
+	h.renderContent(w, r, "relations", directorypages.RelationsError(err.Error()), base.SectionActions(r.URL.RequestURI(), "#content"))
 }
 
 func newRelationsView(response *domain.DirectoryRelationsResponse, objectType, objectID, relation, subjectType, subjectID, subjectRelation string,

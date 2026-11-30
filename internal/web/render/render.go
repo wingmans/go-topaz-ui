@@ -13,7 +13,15 @@ import (
 
 // Render writes a templ component as an HTML response.
 func Render(w http.ResponseWriter, r *http.Request, component templ.Component) {
+	renderStatus(w, r, http.StatusOK, component)
+}
+
+func renderStatus(w http.ResponseWriter, r *http.Request, status int, component templ.Component) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+
+	if status != http.StatusOK {
+		w.WriteHeader(status)
+	}
 
 	if err := component.Render(r.Context(), w); err != nil {
 		http.Error(w, fmt.Sprintf("render page: %v", err), http.StatusInternalServerError)
@@ -53,7 +61,7 @@ func SectionPage(
 // PageRenderModeFor determines the rendering mode for the current request
 // based on the Hx-Request and Hx-Target headers.
 func PageRenderModeFor(r *http.Request) PageRenderMode {
-	if !strings.EqualFold(r.Header.Get("Hx-Request"), "true") {
+	if !isHTMXUpdate(r) {
 		return PageRenderFull
 	}
 
@@ -70,6 +78,12 @@ func PageRenderModeFor(r *http.Request) PageRenderMode {
 	default:
 		return PageRenderFull
 	}
+}
+
+// isHTMXUpdate determines if the current request is an HTMX update request.
+func isHTMXUpdate(r *http.Request) bool {
+	return strings.EqualFold(r.Header.Get("Hx-Request"), "true") &&
+		!strings.EqualFold(r.Header.Get("Hx-History-Restore-Request"), "true")
 }
 
 func ConfiguredTheme() string {

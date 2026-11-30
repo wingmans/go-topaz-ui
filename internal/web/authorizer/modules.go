@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/aserto-dev/go-topaz-ui/internal/web/backend"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
@@ -28,15 +29,20 @@ func NewHandler(authorizer domain.Authorizer) Handler {
 
 var regoWordPattern = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*|\d+|.`)
 
+// Modules handles the request to display the list of authorizer modules.
 func (h Handler) Modules(w http.ResponseWriter, r *http.Request) {
-	modules, err := h.authorizer.ListPolicies(r.Context())
+	modules, err := h.authorizer.ListPolicies(backend.RequestContext(r))
 	if err != nil {
-		h.renderContent(w, r, "modules", authorizerpages.ModulesError(err.Error()), base.SectionActions(r.URL.RequestURI(), "#content"))
-	} else {
-		h.renderContent(w, r, "modules",
-			authorizerpages.ModulesPage(newModulesView(modules, r.URL.Query().Get("module_id"))),
-			base.SectionActions(r.URL.RequestURI(), "#content"))
+		if !render.TopazFailure(w, r, err, "authorizer", "modules", "", render.ReadOnly) {
+			h.renderContent(w, r, "modules", authorizerpages.ModulesError(err.Error()), base.SectionActions(r.URL.RequestURI(), "#content"))
+		}
+
+		return
 	}
+
+	h.renderContent(w, r, "modules",
+		authorizerpages.ModulesPage(newModulesView(modules, r.URL.Query().Get("module_id"))),
+		base.SectionActions(r.URL.RequestURI(), "#content"))
 }
 
 func (h Handler) Evaluator(w http.ResponseWriter, r *http.Request) {
@@ -108,6 +114,7 @@ func moduleDisplayPath(path string) string {
 	return strings.TrimPrefix(path, "data.")
 }
 
+// highlightRego takes a raw Rego code string and returns a slice of CodeLine, where each line is tokenized for syntax highlighting.
 func highlightRego(raw string) []authorizerpages.CodeLine {
 	lines := strings.Split(raw, "\n")
 	result := make([]authorizerpages.CodeLine, 0, len(lines))
@@ -121,6 +128,7 @@ func highlightRego(raw string) []authorizerpages.CodeLine {
 	return result
 }
 
+// highlightRegoLine takes a single line of Rego code and returns a slice of CodeToken for syntax highlighting.
 func highlightRegoLine(line string) []authorizerpages.CodeToken {
 	if line == "" {
 		return []authorizerpages.CodeToken{{Text: "\n", Class: "rego-token"}}
@@ -145,6 +153,7 @@ func highlightRegoLine(line string) []authorizerpages.CodeToken {
 	return tokens
 }
 
+// highlightRegoCode takes a string of Rego code and returns a slice of CodeToken for syntax highlighting.
 func highlightRegoCode(code string) []authorizerpages.CodeToken {
 	tokens := make([]authorizerpages.CodeToken, 0)
 
@@ -179,6 +188,7 @@ func highlightRegoCode(code string) []authorizerpages.CodeToken {
 	return tokens
 }
 
+// regoTokenClass determines the syntax highlighting class for a given Rego token.
 func regoTokenClass(token string) string {
 	switch token {
 	case "package", "import", "default", "if", "else", "not", "some", "with", "as":

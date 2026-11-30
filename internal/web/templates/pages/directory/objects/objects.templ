@@ -115,12 +115,13 @@ templ ObjectsDetail(view ObjectsDetailView) {
 
 templ ObjectsCreateDialog(view ObjectsView) {
 	<dialog id="objects-create-dialog" class="modal-dialog modal-dialog-centered" open?={ view.ObjectsDialog == "create" }>
-		<form method="post" action="/ui/directory/objects" hx-post="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" class="modal-card">
+		<form method="post" action="/ui/directory/objects" hx-post="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog" class="modal-card">
 			<div class="modal-header">
 				<h2 id="objects-create-title">Add { view.Type }</h2>
 				<button class="icon-button" type="button" data-close-objects-dialog>×</button>
 			</div>
 			<div class="modal-body">
+				@partials.DialogFeedback("objects-create-dialog")
 				if view.ObjectsDialogError != "" && view.ObjectsDialog == "create" {
 					<div class="notice error">{ view.ObjectsDialogError }</div>
 				}
@@ -144,12 +145,13 @@ templ ObjectsCreateDialog(view ObjectsView) {
 
 templ ObjectsEditDialog(view ObjectsDetailView, dialog string, errorMessage string) {
 	<dialog id="objects-edit-dialog" class="modal-dialog modal-dialog-centered" open?={ dialog == "edit" }>
-		<form method="post" action="/ui/directory/objects" hx-put="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" class="modal-card">
+		<form method="post" action="/ui/directory/objects" hx-put="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog" class="modal-card">
 			<div class="modal-header">
 				<h2 id="objects-edit-title">Edit object</h2>
 				<button class="icon-button" type="button" data-close-objects-dialog>×</button>
 			</div>
 			<div class="modal-body">
+				@partials.DialogFeedback("objects-edit-dialog")
 				if dialog == "edit" && errorMessage != "" {
 					<div class="notice error">{ errorMessage }</div>
 				}
@@ -178,12 +180,13 @@ templ ObjectsEditDialog(view ObjectsDetailView, dialog string, errorMessage stri
 
 templ ObjectsDeleteDialog(view ObjectsDetailView, dialog string, errorMessage string) {
 	<dialog id="objects-delete-dialog" class="modal-dialog modal-dialog-centered" open?={ dialog == "delete" }>
-		<form method="post" action="/ui/directory/objects" hx-delete="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" class="modal-card">
+		<form method="post" action="/ui/directory/objects" hx-delete="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog">
 			<div class="modal-header">
 				<h2 id="objects-delete-title">Delete object</h2>
 				<button class="icon-button" type="button" data-close-objects-dialog>×</button>
 			</div>
 			<div class="modal-body">
+				@partials.DialogFeedback("objects-delete-dialog")
 				if dialog == "delete" && errorMessage != "" {
 					<div class="notice error">{ errorMessage }</div>
 				}

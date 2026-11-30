@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/aserto-dev/go-topaz-ui/internal/web/backend"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
@@ -30,17 +31,18 @@ func (h Handler) objectsMutation(w http.ResponseWriter, r *http.Request) {
 			dialogForMethod(r.Method),
 			"Invalid form submission.",
 			r.FormValue("object_id"),
-			r.FormValue("display_name"))
+			r.FormValue("display_name"), render.ReadOnly)
 
 		return
 	}
 
-	objectType := strings.TrimSpace(r.FormValue("object_type"))
-	objectID := strings.TrimSpace(r.FormValue("object_id"))
+	objectType, objectID := strings.TrimSpace(r.FormValue("object_type")), strings.TrimSpace(r.FormValue("object_id"))
 
-	manifest, err := h.reader.GetManifest(r.Context())
+	ctx := backend.RequestContext(r)
+
+	manifest, err := h.reader.GetManifest(ctx)
 	if err != nil {
-		h.renderContent(w, r, "objects", objectpages.ObjectsError(err.Error()), base.SectionActions(r.URL.RequestURI(), "#content"))
+		h.renderObjectsLoadError(w, r, err, false, render.ReadOnly)
 
 		return
 	}
@@ -51,7 +53,7 @@ func (h Handler) objectsMutation(w http.ResponseWriter, r *http.Request) {
 			r.Method != http.MethodPost, "",
 			dialogForMethod(r.Method),
 			"Choose a valid object type.", objectID,
-			r.FormValue("display_name"))
+			r.FormValue("display_name"), render.ReadOnly)
 
 		return
 	}
@@ -62,14 +64,18 @@ func (h Handler) objectsMutation(w http.ResponseWriter, r *http.Request) {
 			"",
 			dialogForMethod(r.Method),
 			"Object ID is required.",
-			objectID, r.FormValue("display_name"))
+			objectID, r.FormValue("display_name"), render.ReadOnly)
 
 		return
 	}
 
 	switch r.Method {
 	case http.MethodPost, http.MethodPut:
-		if err := h.writer.SetObject(r.Context(), objectType, objectID, strings.TrimSpace(r.FormValue("display_name"))); err != nil {
+		if err := h.writer.SetObject(ctx, objectType, objectID, strings.TrimSpace(r.FormValue("display_name"))); err != nil {
+			if renderObjectsFailure(w, r, err, render.WriteUnconfirmed) {
+				return
+			}
+
 			h.renderObjectsPageWithForm(w, r,
 				objectType,
 				r.Method == http.MethodPut,
@@ -77,26 +83,39 @@ func (h Handler) objectsMutation(w http.ResponseWriter, r *http.Request) {
 				dialogForMethod(r.Method),
 				err.Error(),
 				objectID,
-				r.FormValue("display_name"))
+				r.FormValue("display_name"), render.ReadOnly)
 
 			return
 		}
 
-		w.Header().Set("Hx-Push-Url", objectsURL(objectType, objectID))
-		h.renderObjectsPageForURL(w, r, objectsURL(objectType, objectID), objectType, objectID, "", "")
+		h.renderObjectsPageForURL(w, r, objectsURL(objectType, objectID), objectType, objectID)
 	case http.MethodDelete:
-		if err := h.writer.DeleteObject(r.Context(), objectType, objectID, true); err != nil {
+		if err := h.writer.DeleteObject(ctx, objectType, objectID, true); err != nil {
+			if renderObjectsFailure(w, r, err, render.WriteUnconfirmed) {
+				return
+			}
+
 			h.renderObjectsPage(w, r, objectType, objectID, "delete", err.Error())
 
 			return
 		}
 
-		refreshURL := objectsPageURL(objectType, "")
-		w.Header().Set("Hx-Push-Url", refreshURL)
-		h.renderObjectsPageForURL(w, r, refreshURL, objectType, "", "", "")
+		h.renderObjectsPageForURL(w, r, objectsPageURL(objectType, ""), objectType, "")
 	default:
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 	}
+}
+
+// renderObjectsFailure handles rendering of failure messages for object operations and returns true if the failure was handled.
+func renderObjectsFailure(w http.ResponseWriter, r *http.Request, err error, outcome render.WriteOutcome) bool {
+	target := ""
+
+	switch r.Method {
+	case http.MethodPost, http.MethodPut, http.MethodDelete:
+		target = "#objects-" + dialogForMethod(r.Method) + "-dialog-feedback"
+	}
+
+	return render.TopazFailure(w, r, err, "directory", "objects", target, outcome)
 }
 
 func dialogForMethod(method string) string {
@@ -138,6 +157,7 @@ func objectsPageURL(objectType, objectID string) string {
 	return objectsURL(objectType, objectID)
 }
 
+// nextObjectsPageURL constructs the URL for the next page of objects based on the object type and page token.
 func nextObjectsPageURL(objectType, pageToken string) string {
 	query := make(url.Values)
 	query.Set("object_type", objectType)
@@ -147,10 +167,12 @@ func nextObjectsPageURL(objectType, pageToken string) string {
 }
 
 func (h Handler) renderObjectsPage(w http.ResponseWriter, r *http.Request, objectType, objectID, dialog, dialogError string) {
-	h.renderObjectsPageWithForm(w, r, objectType, objectID != "", objectID, dialog, dialogError, objectID, "")
+	h.renderObjectsPageWithForm(w, r, objectType, objectID != "", objectID, dialog, dialogError, objectID, "", render.ReadOnly)
 }
 
-func (h Handler) renderObjectsPageForURL(w http.ResponseWriter, r *http.Request, pageURL string, objectType, objectID, dialog, dialogError string) {
+func (h Handler) renderObjectsPageForURL(w http.ResponseWriter, r *http.Request, pageURL, objectType, objectID string) {
+	w.Header().Set("Hx-Push-Url", pageURL)
+
 	pageRequest := r.Clone(r.Context())
 
 	parsedURL, err := url.Parse(pageURL)
@@ -158,19 +180,19 @@ func (h Handler) renderObjectsPageForURL(w http.ResponseWriter, r *http.Request,
 		pageRequest.URL = parsedURL
 	}
 
-	h.renderObjectsPage(w, pageRequest, objectType, objectID, dialog, dialogError)
+	h.renderObjectsPageWithForm(w, pageRequest, objectType, objectID != "", objectID, "", "", objectID, "", render.WriteCompleted)
 }
 
 func (h Handler) renderObjectsPageWithForm(w http.ResponseWriter, r *http.Request, objectType string,
-	selected bool, objectID, dialog, dialogError, formID, formName string,
+	selected bool, objectID, dialog, dialogError, formID, formName string, outcome render.WriteOutcome,
 ) {
-	ctx := r.Context()
+	ctx := backend.RequestContext(r)
 	pageToken := r.URL.Query().Get("page_token")
 	isPagingRequest := pageToken != ""
 
 	manifest, err := h.reader.GetManifest(ctx)
 	if err != nil {
-		h.renderObjectsLoadError(w, r, err.Error(), isPagingRequest)
+		h.renderObjectsLoadError(w, r, err, isPagingRequest, outcome)
 
 		return
 	}
@@ -201,7 +223,7 @@ func (h Handler) renderObjectsPageWithForm(w http.ResponseWriter, r *http.Reques
 	}
 
 	if err != nil {
-		h.renderObjectsLoadError(w, r, err.Error(), isPagingRequest)
+		h.renderObjectsLoadError(w, r, err, isPagingRequest, outcome)
 
 		return
 	}
@@ -227,7 +249,7 @@ func (h Handler) renderObjectsPageWithForm(w http.ResponseWriter, r *http.Reques
 	if objectType != "" && objectID != "" && objects != nil && objects.Results != nil && len(*objects.Results) > 0 {
 		relations, relationsErr := h.reader.GetRelationsForObject(ctx, objectType, objectID)
 		if relationsErr != nil {
-			h.renderContent(w, r, "objects", objectpages.ObjectsError(relationsErr.Error()), base.SectionActions(r.URL.RequestURI(), "#content"))
+			h.renderObjectsLoadError(w, r, relationsErr, false, outcome)
 
 			return
 		}
@@ -243,14 +265,19 @@ func (h Handler) renderObjectsPageWithForm(w http.ResponseWriter, r *http.Reques
 	h.renderContent(w, r, "objects", objectpages.ObjectsPage(view), base.SectionActions(r.URL.RequestURI(), "#content"))
 }
 
-func (h Handler) renderObjectsLoadError(w http.ResponseWriter, r *http.Request, message string, isPagingRequest bool) {
+// renderObjectsLoadError handles the rendering of errors that occur while loading objects, including paging requests.
+func (h Handler) renderObjectsLoadError(w http.ResponseWriter, r *http.Request, err error, isPagingRequest bool, outcome render.WriteOutcome) {
+	if renderObjectsFailure(w, r, err, outcome) {
+		return
+	}
+
 	if isPagingRequest {
-		render.Render(w, r, objectpages.ObjectsRowsError(message))
+		render.Render(w, r, objectpages.ObjectsRowsError(err.Error()))
 
 		return
 	}
 
-	h.renderContent(w, r, "objects", objectpages.ObjectsError(message), base.SectionActions(r.URL.RequestURI(), "#content"))
+	h.renderContent(w, r, "objects", objectpages.ObjectsError(err.Error()), base.SectionActions(r.URL.RequestURI(), "#content"))
 }
 
 func newObjectsView(response *domain.DirectoryObjectsResponse, objectType, objectID string) objectpages.ObjectsView {

@@ -56,7 +56,7 @@ func EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyToo
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"page page-workspace directory-evaluator\"><form class=\"evaluator-form\" method=\"get\" hx-get=\"/ui/directory/evaluator\" hx-target=\"#content\" hx-trigger=\"change from:select\" hx-swap=\"innerHTML\" hx-push-url=\"true\"><header class=\"page-header evaluator-toolbar\"><label class=\"evaluator-request-selector\"><span>Request:</span> <select name=\"request\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"page page-workspace directory-evaluator\"><form class=\"evaluator-form\" method=\"get\" hx-get=\"/ui/directory/evaluator\" hx-target=\"#content\" hx-trigger=\"change from:select, submit\" hx-swap=\"innerHTML\" hx-push-url=\"true\"><header class=\"page-header evaluator-toolbar\"><label class=\"evaluator-request-selector\"><span>Request:</span> <select name=\"request\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -9,8 +9,10 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/aserto-dev/go-topaz-ui/internal/web/backend"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/requestcommand"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 
@@ -55,8 +57,12 @@ type authorizerEvaluatorSelection struct {
 }
 
 func (h Handler) newEvaluatorView(
-	r *http.Request, modules *domain.AuthorizerListPoliciesResponse,
-) (authorizerpages.EvaluatorView, requestcommand.Commands) {
+	r *http.Request,
+	modules *domain.AuthorizerListPoliciesResponse,
+) (authorizerpages.EvaluatorView,
+	requestcommand.Commands,
+	error,
+) {
 	query := r.URL.Query()
 	selection := authorizerEvaluatorSelection{
 		Operation:       authorizerEvaluatorOperation(query.Get("operation")),
@@ -115,12 +121,12 @@ func (h Handler) newEvaluatorView(
 		RequestJSON: authorizerEvaluatorJSON(authorizerEvaluatorPayload(selection)),
 	}
 	if query.Get("run") != "1" || !view.CanRun {
-		return view, requestcommand.Commands{}
+		return view, requestcommand.Commands{}, nil
 	}
 
-	h.populateEvaluatorResult(r.Context(), selection, &view)
+	err := h.populateEvaluatorResult(backend.RequestContext(r), selection, &view)
 
-	return view, authorizerEvaluatorCommands(selection)
+	return view, authorizerEvaluatorCommands(selection), err
 }
 
 func authorizerEvaluatorCommands(selection authorizerEvaluatorSelection) requestcommand.Commands {
@@ -196,19 +202,18 @@ func authorizerEvaluatorCommandPayload(selection authorizerEvaluatorSelection) m
 	return payload
 }
 
-func (h Handler) populateEvaluatorResult(ctx context.Context, selection authorizerEvaluatorSelection, view *authorizerpages.EvaluatorView) {
+// populateEvaluatorResult populates the evaluator view with the result of the evaluation, including trace and trace summary if available.
+func (h Handler) populateEvaluatorResult(ctx context.Context, selection authorizerEvaluatorSelection, view *authorizerpages.EvaluatorView) error {
 	result, err := h.executeEvaluation(ctx, selection)
 	if err != nil {
-		view.Error = err.Error()
-
-		return
+		return err
 	}
 
 	view.ResultJSON = authorizerEvaluatorJSON(result)
 
 	queryResult, ok := result.(*domain.AuthorizerQueryResponse)
 	if !ok {
-		return
+		return nil
 	}
 
 	if queryResult.Trace != nil {
@@ -218,6 +223,8 @@ func (h Handler) populateEvaluatorResult(ctx context.Context, selection authoriz
 	if queryResult.TraceSummary != nil {
 		view.TraceSummaryJSON = authorizerEvaluatorJSON(*queryResult.TraceSummary)
 	}
+
+	return nil
 }
 
 // executeEvaluation executes the evaluation based on the selected operation and payload.
@@ -249,12 +256,23 @@ func (h Handler) executeEvaluation(ctx context.Context, selection authorizerEval
 	}
 }
 
+// handleEvaluator handles the HTTP request for the evaluator page, including loading policies,
+// constructing the view, and rendering the content.
 func (h Handler) handleEvaluator(w http.ResponseWriter, r *http.Request) {
-	modules, err := h.authorizer.ListPolicies(r.Context())
+	modules, err := h.authorizer.ListPolicies(backend.RequestContext(r))
+	if render.TopazFailure(w, r, err, "authorizer", "evaluator", "", render.ReadOnly) {
+		return
+	}
 
-	view, commands := h.newEvaluatorView(r, modules)
+	view, commands, runErr := h.newEvaluatorView(r, modules)
+	if render.TopazFailure(w, r, runErr, "authorizer", "evaluator", "", render.ReadOnly) {
+		return
+	}
+
 	if err != nil {
 		view.Error = fmt.Sprintf("could not load policy modules: %v", err)
+	} else if runErr != nil {
+		view.Error = runErr.Error()
 	}
 
 	content := authorizerpages.EvaluatorPage(view, commands, r.URL.Query().Get(requestcommand.ToolField))
@@ -270,6 +288,7 @@ func authorizerEvaluatorOperation(value string) string {
 	}
 }
 
+// authorizerEvaluatorIdentityTypes returns the available identity types for the evaluator, marking the selected one.
 func authorizerEvaluatorOperationOptions(selected string) []authorizerpages.Option {
 	options := []authorizerpages.Option{
 		{Value: authorizerEvaluatorIs, Label: "Is"},
@@ -293,6 +312,7 @@ func authorizerEvaluatorIdentityTypes(selected string) []authorizerpages.Option 
 	return options
 }
 
+// authorizerEvaluatorIdentityLabel returns the label for the given identity type.
 func authorizerEvaluatorIdentityLabel(identityType string) string {
 	switch identityType {
 	case "IDENTITY_TYPE_SUB":
@@ -304,6 +324,7 @@ func authorizerEvaluatorIdentityLabel(identityType string) string {
 	}
 }
 
+// authorizerEvaluatorIdentityHint returns a hint for the given identity type, such as an example value.
 func authorizerEvaluatorIdentityHint(identityType string) string {
 	switch identityType {
 	case "IDENTITY_TYPE_SUB":
@@ -315,6 +336,7 @@ func authorizerEvaluatorIdentityHint(identityType string) string {
 	}
 }
 
+// authorizerEvaluatorPathSeparators returns the available path separators for the evaluator, marking the selected one.
 func authorizerEvaluatorPathSeparators(selected string) []authorizerpages.Option {
 	options := []authorizerpages.Option{
 		{Value: "PATH_SEPARATOR_DOT", Label: "PATH_SEPARATOR_DOT"},
@@ -358,6 +380,8 @@ func markAuthorizerEvaluatorOption(options []authorizerpages.Option, selected st
 	}
 }
 
+// authorizerEvaluatorCanRun determines if the evaluator can run based on the current selection.
+// It checks if the required fields are populated for the selected operation.
 func authorizerEvaluatorCanRun(selection authorizerEvaluatorSelection) bool {
 	if selection.Operation == authorizerEvaluatorQuery {
 		return strings.TrimSpace(selection.Query) != ""
@@ -366,6 +390,7 @@ func authorizerEvaluatorCanRun(selection authorizerEvaluatorSelection) bool {
 	return true
 }
 
+// authorizerEvaluatorPayload constructs the payload for the evaluator request based on the current selection.
 func authorizerEvaluatorPayload(selection authorizerEvaluatorSelection) any {
 	identityType := domain.AuthorizerIdentityType(selection.IdentityType)
 	identityContext := &domain.AuthorizerIdentityContext{
@@ -475,9 +500,11 @@ func authorizerEvaluatorObject(raw string) map[string]any {
 	return value
 }
 
+// authorizerEvaluatorJSON converts a GO value into syntax highlighted lines suitable for rendering in the evaluator page.
 func authorizerEvaluatorJSON(value any) []authorizerpages.JSONLine {
 	sharedLines := jsonview.HighlightJSON(jsonview.PrettyJSON(value))
 
+	// Convert the shared JSON lines into the format used by the authorizer pages.
 	lines := make([]authorizerpages.JSONLine, 0, len(sharedLines))
 	for _, sharedLine := range sharedLines {
 		line := authorizerpages.JSONLine{Tokens: make([]authorizerpages.JSONToken, 0, len(sharedLine.Tokens))}

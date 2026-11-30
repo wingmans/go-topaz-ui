@@ -12,6 +12,7 @@ import (
 	"github.com/aserto-dev/go-aserto/ds/v3"
 )
 
+// TestDirectoryIntegration verifies the integration of the Directory client with a running local Topaz instance.
 func TestDirectoryIntegration(t *testing.T) {
 	if os.Getenv("PLANBEE_RUN_TOPAZ_INTEGRATION") != "1" {
 		t.Skip("set PLANBEE_RUN_TOPAZ_INTEGRATION=1 to test against a running local Topaz")

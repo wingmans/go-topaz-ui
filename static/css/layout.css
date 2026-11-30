@@ -1,6 +1,6 @@
 .app-shell {
 	display: grid;
-	grid-template-rows: var(--layout-topbar-height) 1fr;
+	grid-template-rows: var(--layout-topbar-height) auto minmax(0, 1fr);
 	height: 100vh;
 	min-height: 0;
 	overflow: hidden;
@@ -24,6 +24,27 @@
 	gap: 0;
 	width: 100%;
 	min-width: 0;
+}
+
+.request-progress {
+	flex-shrink: 0;
+	color: var(--color-text-muted);
+}
+
+#app-feedback > .notice {
+	margin: var(--space-2) var(--space-6);
+}
+
+.dialog-progress {
+	display: none;
+}
+
+dialog.htmx-request .dialog-progress {
+	display: block;
+}
+
+.dialog-feedback:empty {
+	position: absolute;
 }
 
 .brand {

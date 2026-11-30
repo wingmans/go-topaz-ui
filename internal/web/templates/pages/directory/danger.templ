@@ -24,12 +24,13 @@ templ DangerZonePage(deleteURL string, success string, errorMessage string) {
 			</div>
 		</div>
 		<dialog id="delete-directory-dialog" class="modal-dialog modal-dialog-centered" data-delete-directory-dialog>
-			<form class="modal-card" hx-delete={ deleteURL } hx-target="#content" hx-swap="innerHTML">
+			<form class="modal-card" hx-delete={ deleteURL } hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog">
 				<div class="modal-header">
 					<h2 id="delete-directory-title">Delete directory</h2>
 					<button class="icon-button" type="button" data-close-delete-directory>×</button>
 				</div>
 				<div class="modal-body">
+					@partials.DialogFeedback("delete-directory-dialog")
 					<p>This permanently deletes the directory model and all directory data. This action cannot be undone.</p>
 				</div>
 				<div class="modal-footer">
