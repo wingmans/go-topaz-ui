@@ -10,10 +10,11 @@ import (
 	"strings"
 
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/grpcurl"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/requestcommand"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 
+	authz "github.com/aserto-dev/go-authorizer/aserto/authorizer/v2"
 	authorizerpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/authorizer"
 )
 
@@ -29,6 +30,7 @@ const (
 	authorizerEvaluatorIs           = "IS"
 	authorizerEvaluatorDecisionTree = "DECISIONTREE"
 	authorizerEvaluatorQuery        = "QUERY"
+	authorizerEvaluatorGateway      = "https://localhost:8383/api/v2/authz"
 )
 
 var (
@@ -52,7 +54,9 @@ type authorizerEvaluatorSelection struct {
 	Metrics         bool
 }
 
-func (h Handler) newEvaluatorView(r *http.Request, modules *domain.AuthorizerListPoliciesResponse) (authorizerpages.EvaluatorView, string) {
+func (h Handler) newEvaluatorView(
+	r *http.Request, modules *domain.AuthorizerListPoliciesResponse,
+) (authorizerpages.EvaluatorView, requestcommand.Commands) {
 	query := r.URL.Query()
 	selection := authorizerEvaluatorSelection{
 		Operation:       authorizerEvaluatorOperation(query.Get("operation")),
@@ -110,39 +114,34 @@ func (h Handler) newEvaluatorView(r *http.Request, modules *domain.AuthorizerLis
 
 		RequestJSON: authorizerEvaluatorJSON(authorizerEvaluatorPayload(selection)),
 	}
-	command := authorizerEvaluatorGRPCURL(selection, query.Get("run") == "1" && view.CanRun)
-
 	if query.Get("run") != "1" || !view.CanRun {
-		return view, command
+		return view, requestcommand.Commands{}
 	}
 
 	h.populateEvaluatorResult(r.Context(), selection, &view)
 
-	return view, command
+	return view, authorizerEvaluatorCommands(selection)
 }
 
-func authorizerEvaluatorGRPCURL(selection authorizerEvaluatorSelection, canRun bool) string {
-	if !canRun {
-		return ""
-	}
-
-	method := "Is"
+func authorizerEvaluatorCommands(selection authorizerEvaluatorSelection) requestcommand.Commands {
+	method, path := authz.Authorizer_Is_FullMethodName, "/is"
 
 	switch selection.Operation {
 	case authorizerEvaluatorDecisionTree:
-		method = "DecisionTree"
+		method, path = authz.Authorizer_DecisionTree_FullMethodName, "/decisiontree"
 	case authorizerEvaluatorQuery:
-		method = "Query"
+		method, path = authz.Authorizer_Query_FullMethodName, "/query"
 	}
 
-	return grpcurl.Command(
-		"localhost:8282",
-		"aserto.authorizer.v2.Authorizer/"+method,
-		authorizerEvaluatorGRPCPayload(selection),
-	)
+	payload := authorizerEvaluatorCommandPayload(selection)
+
+	return requestcommand.Commands{
+		GRPCURL: requestcommand.GRPCURL("localhost:8282", method, payload),
+		Curl:    requestcommand.CurlPost(authorizerEvaluatorGateway+path, payload),
+	}
 }
 
-func authorizerEvaluatorGRPCPayload(selection authorizerEvaluatorSelection) map[string]any {
+func authorizerEvaluatorCommandPayload(selection authorizerEvaluatorSelection) map[string]any {
 	payload := map[string]any{
 		"identity_context": map[string]any{
 			"type":     selection.IdentityType,
@@ -253,12 +252,13 @@ func (h Handler) executeEvaluation(ctx context.Context, selection authorizerEval
 func (h Handler) handleEvaluator(w http.ResponseWriter, r *http.Request) {
 	modules, err := h.authorizer.ListPolicies(r.Context())
 
-	view, command := h.newEvaluatorView(r, modules)
+	view, commands := h.newEvaluatorView(r, modules)
 	if err != nil {
 		view.Error = fmt.Sprintf("could not load policy modules: %v", err)
 	}
 
-	h.renderContent(w, r, "evaluator", authorizerpages.EvaluatorPage(view, command), base.SectionActions(authorizerEvaluatorPath, "#content"))
+	content := authorizerpages.EvaluatorPage(view, commands, r.URL.Query().Get(requestcommand.ToolField))
+	h.renderContent(w, r, "evaluator", content, base.SectionActions(authorizerEvaluatorPath, "#content"))
 }
 
 func authorizerEvaluatorOperation(value string) string {

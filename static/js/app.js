@@ -12,20 +12,38 @@ const activateMenuPath = (selectedPath) => {
 	});
 };
 
-document.body.addEventListener("click", (event) => {
-	const grpcurlButton = event.target.closest("[data-copy-command]");
-	if (grpcurlButton) {
-		event.preventDefault();
-		navigator.clipboard.writeText(grpcurlButton.dataset.copyCommand)
-			.then(() => {
-				grpcurlButton.textContent = "Copied";
-			})
-			.catch(() => {
-				grpcurlButton.textContent = "Copy failed";
-			});
+async function handleCopyCommand(event) {
+	const group = event.currentTarget;
+	const commandOption = event.target.closest("[data-copy-command-option]");
+	if (commandOption) {
+		const options = commandOption.closest("[popover]");
+		for (const option of options.querySelectorAll("[data-copy-command-option]")) {
+			option.setAttribute("aria-pressed", String(option === commandOption));
+		}
+		group.querySelector("input").value = commandOption.value;
+		group.querySelector("[data-copy-command-label]").textContent = "Copy as " + commandOption.value;
+		options.hidePopover();
+		group.querySelector("[popovertarget]").focus();
 		return;
 	}
 
+	// Writing to the clipboard requires the browser's Clipboard API.
+	const copyCommandButton = event.target.closest("[data-copy-command]");
+	if (copyCommandButton) {
+		const option = group.querySelector('[data-copy-command-option][aria-pressed="true"]');
+		let status = "Copied ";
+		try {
+			await navigator.clipboard.writeText(option.dataset.copyCommandOption);
+		} catch {
+			status = "Could not copy ";
+		}
+		if (option.getAttribute("aria-pressed") === "true") {
+			group.querySelector("[data-copy-command-label]").textContent = status + option.value;
+		}
+	}
+}
+
+document.body.addEventListener("click", (event) => {
 	const openObjectsDialog = event.target.closest("[data-open-objects-dialog]");
 	if (openObjectsDialog) {
 		event.preventDefault();

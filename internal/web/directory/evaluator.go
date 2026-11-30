@@ -3,12 +3,15 @@ package directory
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"sort"
+	"strconv"
 
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/grpcurl"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/requestcommand"
 
+	reader "github.com/aserto-dev/go-directory/aserto/directory/reader/v3"
 	evaluatorpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory/evaluator"
 )
 
@@ -19,6 +22,7 @@ const (
 	directoryEvaluatorRelations   = "relations"
 	directoryEvaluatorFindObjects = "find_objects"
 	directoryEvaluatorFindUsers   = "find_users"
+	directoryEvaluatorGateway     = "https://localhost:9393/api/v3/directory"
 )
 
 type directoryEvaluatorSelection struct {
@@ -59,7 +63,9 @@ func emptyDirectoryEvaluatorView(r *http.Request) evaluatorpages.EvaluatorView {
 	}
 }
 
-func (h Handler) newEvaluatorView(r *http.Request, manifest *domain.DirectoryManifest) (evaluatorpages.EvaluatorView, string, error) {
+func (h Handler) newEvaluatorView(
+	r *http.Request, manifest *domain.DirectoryManifest,
+) (evaluatorpages.EvaluatorView, requestcommand.Commands, error) {
 	query := r.URL.Query()
 	request := selectedDirectoryEvaluatorRequest(query.Get("request"))
 	manifestTypes := directoryManifestTypes(manifest)
@@ -71,7 +77,7 @@ func (h Handler) newEvaluatorView(r *http.Request, manifest *domain.DirectoryMan
 
 	objects, subjects, err := h.fetchEvaluatorOptions(r.Context(), request, objectType, subjectType, showObjectID, showSubject)
 	if err != nil {
-		return evaluatorpages.EvaluatorView{}, "", err
+		return evaluatorpages.EvaluatorView{}, requestcommand.Commands{}, err
 	}
 
 	objectID := selectedObjectID(query.Get("object_id"), objects)
@@ -92,11 +98,13 @@ func (h Handler) newEvaluatorView(r *http.Request, manifest *domain.DirectoryMan
 
 	var result any
 
+	commands := requestcommand.Commands{}
 	runError := ""
 	canRun := directoryEvaluatorCanRun(selection)
-	hasSelection := query.Encode() != ""
 
 	if query.Get("run") == "1" && canRun {
+		commands = directoryEvaluatorCommands(selection)
+
 		result, err = h.runEvaluatorRequest(r.Context(), selection)
 		if err != nil {
 			runError = err.Error()
@@ -105,10 +113,8 @@ func (h Handler) newEvaluatorView(r *http.Request, manifest *domain.DirectoryMan
 
 	var traceJSON []evaluatorpages.JSONLine
 
-	if runError == "" && selection.Trace {
-		if checkResult, ok := result.(*domain.DirectoryCheckResponse); ok && checkResult.Trace != nil {
-			traceJSON = directoryEvaluatorJSON(true, *checkResult.Trace)
-		}
+	if checkResult, ok := result.(*domain.DirectoryCheckResponse); ok && checkResult.Trace != nil && runError == "" && selection.Trace {
+		traceJSON = directoryEvaluatorJSON(true, *checkResult.Trace)
 	}
 
 	view := evaluatorpages.EvaluatorView{
@@ -130,60 +136,78 @@ func (h Handler) newEvaluatorView(r *http.Request, manifest *domain.DirectoryMan
 		ShowRelation:   showRelation,
 		Trace:          selection.Trace,
 		CanRun:         canRun,
-		RequestJSON:    directoryEvaluatorJSON(hasSelection, directoryEvaluatorPayload(selection)),
+		RequestJSON:    directoryEvaluatorJSON(len(query) != 0, directoryEvaluatorPayload(selection)),
 		ResultJSON:     directoryEvaluatorJSON(result != nil && runError == "", result),
 		TraceJSON:      traceJSON,
 		Error:          runError,
 	}
-	command := directoryEvaluatorGRPCURL(selection, query.Get("run") == "1" && canRun)
 
-	return view, command, nil
+	return view, commands, nil
 }
 
-func directoryEvaluatorGRPCURL(selection directoryEvaluatorSelection, canRun bool) string {
-	if !canRun {
-		return ""
-	}
+func directoryEvaluatorCommands(selection directoryEvaluatorSelection) requestcommand.Commands {
+	const grpcAddress = "localhost:9292" // TODO: fix and get from topaz info
 
-	const service = "aserto.directory.reader.v3.Reader/"
-
-	command := func(method string, payload map[string]any) string {
-		return grpcurl.Command("localhost:9292", service+method, payload)
+	getCommands := func(method string, payload map[string]any, path string, query url.Values) requestcommand.Commands {
+		return requestcommand.Commands{
+			GRPCURL: requestcommand.GRPCURL(grpcAddress, method, payload),
+			Curl:    requestcommand.CurlGet(directoryEvaluatorGateway+path, query),
+		}
 	}
 
 	switch selection.Request {
 	case directoryEvaluatorObject:
-		return command("GetObject", map[string]any{
-			"object_type": selection.ObjectType,
-			"object_id":   selection.ObjectID,
-		})
-	case directoryEvaluatorObjects:
-		return command("GetObjects", map[string]any{"object_type": selection.ObjectType})
-	case directoryEvaluatorRelations:
-		outgoing := command("GetRelations", map[string]any{
-			"object_type": selection.ObjectType, "object_id": selection.ObjectID, "with_objects": true,
-		})
-		incoming := command("GetRelations", map[string]any{
-			"subject_type": selection.ObjectType, "subject_id": selection.ObjectID, "with_objects": true,
-		})
+		payload := map[string]any{"object_type": selection.ObjectType, "object_id": selection.ObjectID}
+		path := "/object/" + url.PathEscape(selection.ObjectType) + "/" + url.PathEscape(selection.ObjectID)
 
-		return outgoing + " && \\\n" + incoming
-	case directoryEvaluatorFindObjects:
-		return command("GetGraph", map[string]any{
-			"object_type": selection.ObjectType, "relation": selection.Relation,
-			"subject_type": selection.SubjectType, "subject_id": selection.SubjectID,
-		})
-	case directoryEvaluatorFindUsers:
-		return command("GetGraph", map[string]any{
-			"object_type": selection.ObjectType, "object_id": selection.ObjectID,
-			"relation": selection.Relation, "subject_type": selection.SubjectType,
-		})
+		return getCommands(reader.Reader_GetObject_FullMethodName, payload, path, nil)
+	case directoryEvaluatorObjects:
+		payload := map[string]any{"object_type": selection.ObjectType}
+		query := url.Values{"object_type": {selection.ObjectType}}
+
+		return getCommands(reader.Reader_GetObjects_FullMethodName, payload, "/objects", query)
+	case directoryEvaluatorRelations:
+		const (
+			withObjects  = true
+			relationPath = "/relations"
+		)
+
+		withObjectsParam := strconv.FormatBool(withObjects)
+		outgoing := getCommands(reader.Reader_GetRelations_FullMethodName,
+			map[string]any{"object_type": selection.ObjectType, "object_id": selection.ObjectID, "with_objects": withObjects},
+			relationPath, url.Values{"object_type": {selection.ObjectType}, "object_id": {selection.ObjectID}, "with_objects": {withObjectsParam}},
+		)
+		incoming := getCommands(reader.Reader_GetRelations_FullMethodName,
+			map[string]any{"subject_type": selection.ObjectType, "subject_id": selection.ObjectID, "with_objects": withObjects},
+			relationPath, url.Values{"subject_type": {selection.ObjectType}, "subject_id": {selection.ObjectID}, "with_objects": {withObjectsParam}},
+		)
+
+		return outgoing.Chain(incoming)
+	case directoryEvaluatorFindObjects, directoryEvaluatorFindUsers:
+		payload := map[string]any{"object_type": selection.ObjectType, "relation": selection.Relation, "subject_type": selection.SubjectType}
+		path := "/graph/" + url.PathEscape(selection.ObjectType) + "/" + url.PathEscape(selection.Relation) + "/" + url.PathEscape(selection.SubjectType)
+		query := url.Values{}
+
+		if selection.Request == directoryEvaluatorFindObjects {
+			payload["subject_id"] = selection.SubjectID
+			query.Set("subject_id", selection.SubjectID)
+		} else {
+			payload["object_id"] = selection.ObjectID
+			query.Set("object_id", selection.ObjectID)
+		}
+
+		return getCommands(reader.Reader_GetGraph_FullMethodName, payload, path, query)
 	default:
-		return command("Check", map[string]any{
+		payload := map[string]any{
 			"object_type": selection.ObjectType, "object_id": selection.ObjectID,
 			"relation": selection.Relation, "subject_type": selection.SubjectType,
 			"subject_id": selection.SubjectID, "trace": selection.Trace,
-		})
+		}
+
+		return requestcommand.Commands{
+			GRPCURL: requestcommand.GRPCURL(grpcAddress, reader.Reader_Check_FullMethodName, payload),
+			Curl:    requestcommand.CurlPost(directoryEvaluatorGateway+"/check", payload),
+		}
 	}
 }
 

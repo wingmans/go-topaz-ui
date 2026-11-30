@@ -7,6 +7,7 @@ import (
 
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/requestcommand"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
 
 	graphmodel "github.com/aserto-dev/go-topaz-ui/internal/graphviewer"
@@ -52,14 +53,14 @@ func (h Handler) Evaluator(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	view, command, err := h.newEvaluatorView(r, manifest)
+	view, commands, err := h.newEvaluatorView(r, manifest)
 	if err != nil {
 		view = emptyDirectoryEvaluatorView(r)
 		view.Error = err.Error()
-		command = ""
 	}
 
-	h.renderContent(w, r, "evaluator", evaluatorpages.EvaluatorPage(view, command), base.SectionActions(r.URL.RequestURI(), "#content"))
+	content := evaluatorpages.EvaluatorPage(view, commands, r.URL.Query().Get(requestcommand.ToolField))
+	h.renderContent(w, r, "evaluator", content, base.SectionActions(r.URL.RequestURI(), "#content"))
 }
 
 func (h Handler) DangerZone(w http.ResponseWriter, r *http.Request) {

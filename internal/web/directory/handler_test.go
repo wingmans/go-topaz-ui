@@ -482,26 +482,55 @@ func TestEvaluatorDoesNotSelectDependentValues(t *testing.T) {
 	}
 }
 
-func TestDirectoryEvaluatorGeneratesGRPCURL(t *testing.T) {
+func TestDirectoryEvaluatorGeneratesCopyCommands(t *testing.T) {
 	handler := directory.NewHandler(objectsTestReader{}, nil)
 	request := httptest.NewRequestWithContext(
 		context.Background(),
 		http.MethodGet,
-		"/ui/directory/evaluator?request=objects&object_type=doc&run=1",
+		"/ui/directory/evaluator?request=objects&object_type=doc&run=1&copy_tool=curl",
 		nil,
 	)
 	recorder := httptest.NewRecorder()
 
 	handler.Evaluator(recorder, request)
 
-	command := "grpcurl \\\n" +
+	grpcurl := "grpcurl \\\n" +
 		"  -insecure \\\n" +
 		"  -d '{\"object_type\":\"doc\"}' \\\n" +
 		"  localhost:9292 \\\n" +
 		"  aserto.directory.reader.v3.Reader/GetObjects"
+	curl := "curl --insecure --fail --path-as-is 'https://localhost:9393/api/v3/directory/objects?object_type=doc'"
 	body := html.UnescapeString(recorder.Body.String())
 
-	if !strings.Contains(body, command) {
-		t.Fatalf("Evaluator response does not contain generated grpcurl command:\n%s", body)
+	for _, want := range []string{
+		`name="copy_tool" value="curl"`,
+		">Copy as curl</span>",
+		`value="grpcurl" aria-pressed="false" data-copy-command-option="` + grpcurl,
+		`value="curl" aria-pressed="true" data-copy-command-option="` + curl + `"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Evaluator response does not contain %q", want)
+		}
+	}
+}
+
+func TestDirectoryEvaluatorCopyRelationsIncludesBothDirections(t *testing.T) {
+	handler := directory.NewHandler(objectsTestReader{}, nil)
+	request := httptest.NewRequestWithContext(
+		context.Background(),
+		http.MethodGet,
+		"/ui/directory/evaluator?request=relations&object_type=doc&object_id=beth%40example.com&run=1",
+		nil,
+	)
+	recorder := httptest.NewRecorder()
+
+	handler.Evaluator(recorder, request)
+
+	const curlRelations = "curl --insecure --fail --path-as-is 'https://localhost:9393/api/v3/directory/relations?"
+
+	curl := curlRelations + "object_id=beth%40example.com&object_type=doc&with_objects=true' && \\\n" +
+		curlRelations + "subject_id=beth%40example.com&subject_type=doc&with_objects=true'"
+	if !strings.Contains(html.UnescapeString(recorder.Body.String()), curl) {
+		t.Errorf("Evaluator response does not contain both directions in the curl command")
 	}
 }

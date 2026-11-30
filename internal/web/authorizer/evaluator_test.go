@@ -13,31 +13,6 @@ import (
 	. "github.com/aserto-dev/go-topaz-ui/internal/web/authorizer"
 )
 
-func TestAuthorizerEvaluatorIdentityControls(t *testing.T) {
-	tests := []struct {
-		identityType string
-		label        string
-		hint         string
-	}{
-		{identityType: "IDENTITY_TYPE_NONE", label: "Identity", hint: "identity value"},
-		{identityType: "IDENTITY_TYPE_SUB", label: "Subject", hint: "user@example.com"},
-		{identityType: "IDENTITY_TYPE_JWT", label: "JWT", hint: "eyJ..."},
-		{identityType: "IDENTITY_TYPE_MANUAL", label: "Identity", hint: "identity value"},
-	}
-
-	for _, test := range tests {
-		t.Run(test.identityType, func(t *testing.T) {
-			if got := AuthorizerEvaluatorIdentityLabel(test.identityType); got != test.label {
-				t.Fatalf("identity label = %q, want %q", got, test.label)
-			}
-
-			if got := AuthorizerEvaluatorIdentityHint(test.identityType); got != test.hint {
-				t.Fatalf("identity hint = %q, want %q", got, test.hint)
-			}
-		})
-	}
-}
-
 type queryRecordingAuthorizer struct {
 	fakeAuthorizer
 
@@ -135,7 +110,7 @@ func TestAuthorizerEvaluatorDoesNotSubmitSuggestedQuery(t *testing.T) {
 	}
 }
 
-func TestAuthorizerEvaluatorGeneratesGRPCURL(t *testing.T) {
+func TestAuthorizerEvaluatorGeneratesCopyCommands(t *testing.T) {
 	authorizer := &queryRecordingAuthorizer{}
 	handler := NewHandler(authorizer)
 	request := httptest.NewRequestWithContext(
@@ -148,14 +123,25 @@ func TestAuthorizerEvaluatorGeneratesGRPCURL(t *testing.T) {
 
 	handler.Evaluator(recorder, request)
 
-	command := "grpcurl \\\n" +
+	const payload = `'{"identity_context":{"identity":"","type":"IDENTITY_TYPE_NONE"},"query":"x = data"}'`
+
+	grpcurl := "grpcurl \\\n" +
 		"  -insecure \\\n" +
-		"  -d '{\"identity_context\":{\"identity\":\"\",\"type\":\"IDENTITY_TYPE_NONE\"},\"query\":\"x = data\"}' \\\n" +
+		"  -d " + payload + " \\\n" +
 		"  localhost:8282 \\\n" +
 		"  aserto.authorizer.v2.Authorizer/Query"
+	curl := "curl --insecure --fail \\\n" +
+		"  -H 'Content-Type: application/json' \\\n" +
+		"  --data " + payload + " \\\n" +
+		"  'https://localhost:8383/api/v2/authz/query'"
 	body := html.UnescapeString(recorder.Body.String())
 
-	if !strings.Contains(body, command) {
-		t.Fatalf("Evaluator response does not contain generated grpcurl command:\n%s", body)
+	for _, want := range []string{
+		`value="grpcurl" aria-pressed="true" data-copy-command-option="` + grpcurl,
+		`value="curl" aria-pressed="false" data-copy-command-option="` + curl,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Evaluator response does not contain %q", want)
+		}
 	}
 }

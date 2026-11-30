@@ -1,0 +1,36 @@
+package partials
+
+import (
+	"strconv"
+
+	"github.com/aserto-dev/go-topaz-ui/internal/web/requestcommand"
+)
+
+// CopyCommand renders a copy command UI component with the given commands and selected tool.
+templ CopyCommand(commands requestcommand.Commands, tool string) {
+	{{
+		if tool != requestcommand.CurlTool {
+			tool = requestcommand.GRPCURLTool
+		}
+	}}
+	<div class="copy-command" hx-on:click="await handleCopyCommand(event)">
+		<input type="hidden" name={ requestcommand.ToolField } value={ tool }/>
+		<div class="copy-command-controls">
+			<button class="copy-command-action" type="button" data-copy-command disabled?={ commands.GRPCURL == "" }>
+				<span class="copy-command-terminal" aria-hidden="true"></span>
+				<span data-copy-command-label aria-live="polite">{ "Copy as " + tool }</span>
+			</button>
+			<button class="copy-command-toggle" type="button" popovertarget="copy-command-options" aria-label="Choose command format">
+				<span class="copy-command-chevron" aria-hidden="true"></span>
+			</button>
+		</div>
+		<div id="copy-command-options" popover>
+			@copyCommandOption(requestcommand.GRPCURLTool, commands.GRPCURL, tool)
+			@copyCommandOption(requestcommand.CurlTool, commands.Curl, tool)
+		</div>
+	</div>
+}
+
+templ copyCommandOption(tool string, command string, selected string) {
+	<button type="button" value={ tool } aria-pressed={ strconv.FormatBool(tool == selected) } data-copy-command-option={ command }>{ tool }</button>
+}
