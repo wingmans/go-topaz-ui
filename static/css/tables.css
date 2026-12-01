@@ -14,8 +14,21 @@
 	min-width: var(--objects-table-min-width);
 }
 
-.objects-page .object-table th {
-	background: var(--color-surface-panel);
+.relations-panel .relations-table,
+.object-table {
+	table-layout: fixed;
+}
+
+:is(.relations-panel .relations-table, .object-table) th:first-child {
+	width: 120px;
+}
+
+:is(.relations-panel .relations-table, .object-table) th:nth-child(2) {
+	width: 176px;
+}
+
+:is(.relations-panel .relations-table, .object-table) td {
+	overflow-wrap: anywhere;
 }
 
 .relations-table a {
@@ -27,8 +40,8 @@
 	color: inherit;
 }
 
-.objects-page .object-table a:hover,
-.objects-page .object-table a:hover code {
+:is(.object-table, .relations-panel .relations-table) a:hover,
+:is(.object-table, .relations-panel .relations-table) a:hover code {
 	color: var(--color-accent-text);
 	text-decoration: underline;
 }
@@ -49,13 +62,22 @@
 	text-transform: uppercase;
 }
 
+.relations-panel .relations-table th,
+.object-table th {
+	white-space: nowrap;
+}
+
 .relations-table td {
 	color: var(--color-text-primary);
 	font-size: var(--font-size-body);
 }
 
-.relations-table tr:hover td {
+.object-instance-relations tr:hover td {
 	background: var(--color-surface-row-hover);
+}
+
+.object-table tr:has(a[aria-current="true"]) td:first-child {
+	box-shadow: inset 2px 0 var(--color-accent-primary);
 }
 
 .relations-table .table-empty {

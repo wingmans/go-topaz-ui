@@ -500,23 +500,6 @@ func authorizerEvaluatorObject(raw string) map[string]any {
 	return value
 }
 
-// authorizerEvaluatorJSON converts a GO value into syntax highlighted lines suitable for rendering in the evaluator page.
-func authorizerEvaluatorJSON(value any) []authorizerpages.JSONLine {
-	sharedLines := jsonview.HighlightJSON(jsonview.PrettyJSON(value))
-
-	// Convert the shared JSON lines into the format used by the authorizer pages.
-	lines := make([]authorizerpages.JSONLine, 0, len(sharedLines))
-	for _, sharedLine := range sharedLines {
-		line := authorizerpages.JSONLine{Tokens: make([]authorizerpages.JSONToken, 0, len(sharedLine.Tokens))}
-		for _, sharedToken := range sharedLine.Tokens {
-			line.Tokens = append(line.Tokens, authorizerpages.JSONToken{
-				Text:  sharedToken.Text,
-				Class: sharedToken.Class,
-			})
-		}
-
-		lines = append(lines, line)
-	}
-
-	return lines
+func authorizerEvaluatorJSON(value any) []jsonview.JSONLine {
+	return jsonview.HighlightJSON(jsonview.PrettyJSON(value))
 }

@@ -9,8 +9,13 @@ import (
 // CopyCommand renders a copy command UI component with the given commands and selected tool.
 templ CopyCommand(commands requestcommand.Commands, tool string) {
 	{{
+		const curlLabel, grpcurlLabel = "Curl", "GrpCurl"
 		if tool != requestcommand.CurlTool {
 			tool = requestcommand.GRPCURLTool
+		}
+		label := grpcurlLabel
+		if tool == requestcommand.CurlTool {
+			label = curlLabel
 		}
 	}}
 	<div class="copy-command" hx-on:click="await handleCopyCommand(event)">
@@ -18,19 +23,19 @@ templ CopyCommand(commands requestcommand.Commands, tool string) {
 		<div class="copy-command-controls">
 			<button class="copy-command-action" type="button" data-copy-command disabled?={ commands.GRPCURL == "" }>
 				<span class="copy-command-terminal" aria-hidden="true"></span>
-				<span data-copy-command-label aria-live="polite">{ "Copy as " + tool }</span>
+				<span data-copy-command-label aria-live="polite">{ label }</span>
 			</button>
 			<button class="copy-command-toggle" type="button" popovertarget="copy-command-options" aria-label="Choose command format">
 				<span class="copy-command-chevron" aria-hidden="true"></span>
 			</button>
 		</div>
 		<div id="copy-command-options" popover>
-			@copyCommandOption(requestcommand.GRPCURLTool, commands.GRPCURL, tool)
-			@copyCommandOption(requestcommand.CurlTool, commands.Curl, tool)
+			@copyCommandOption(requestcommand.GRPCURLTool, grpcurlLabel, commands.GRPCURL, tool)
+			@copyCommandOption(requestcommand.CurlTool, curlLabel, commands.Curl, tool)
 		</div>
 	</div>
 }
 
-templ copyCommandOption(tool string, command string, selected string) {
-	<button type="button" value={ tool } aria-pressed={ strconv.FormatBool(tool == selected) } data-copy-command-option={ command }>{ tool }</button>
+templ copyCommandOption(tool string, label string, command string, selected string) {
+	<button type="button" value={ tool } aria-pressed={ strconv.FormatBool(tool == selected) } data-copy-command-option={ command }>{ label }</button>
 }

@@ -20,21 +20,21 @@ templ DangerZonePage(deleteURL string, success string, errorMessage string) {
 					<strong>Reset to an empty directory</strong>
 					<p>Permanently delete the model and all the data in the directory.</p>
 				</div>
-				<button class="button button-danger" type="button" data-open-delete-directory data-dialog="#delete-directory-dialog">Delete directory</button>
+				<button class="button button-danger" type="button" data-open-dialog data-dialog="#delete-directory-dialog">Delete directory</button>
 			</div>
 		</div>
-		<dialog id="delete-directory-dialog" class="modal-dialog modal-dialog-centered" data-delete-directory-dialog>
+		<dialog id="delete-directory-dialog" class="modal-dialog modal-dialog-centered">
 			<form class="modal-card" hx-delete={ deleteURL } hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog">
 				<div class="modal-header">
 					<h2 id="delete-directory-title">Delete directory</h2>
-					<button class="icon-button" type="button" data-close-delete-directory>×</button>
+					<button class="icon-button" type="button" data-close-dialog>×</button>
 				</div>
 				<div class="modal-body">
 					@partials.DialogFeedback("delete-directory-dialog")
 					<p>This permanently deletes the directory model and all directory data. This action cannot be undone.</p>
 				</div>
 				<div class="modal-footer">
-					<button class="button" type="button" data-close-delete-directory>Cancel</button>
+					<button class="button" type="button" data-close-dialog>Cancel</button>
 					<button class="button button-danger" type="submit">Delete directory</button>
 				</div>
 			</form>

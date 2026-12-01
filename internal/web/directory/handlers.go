@@ -10,6 +10,7 @@ import (
 	"github.com/aserto-dev/go-topaz-ui/internal/web/render"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/requestcommand"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/base"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
 
 	graphmodel "github.com/aserto-dev/go-topaz-ui/internal/graphviewer"
 	directorypages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory"
@@ -21,7 +22,7 @@ import (
 
 const (
 	directoryDangerPath    = "/ui/directory/danger"
-	directoryObjectsPath   = "/ui/directory/objects"
+	directoryObjectsPath   = partials.ObjectsPath
 	directoryRelationsPath = "/ui/directory/relations"
 )
 

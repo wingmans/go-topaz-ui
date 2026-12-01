@@ -209,7 +209,7 @@ dialog.htmx-request .dialog-progress {
 	height: 100%;
 	box-sizing: border-box;
 	border-bottom: 1px solid var(--color-border-subtle);
-	padding: 0 var(--space-6);
+	padding-inline: var(--layout-content-padding-x);
 	background: var(--color-surface-sidebar);
 }
 
@@ -241,17 +241,28 @@ dialog.htmx-request .dialog-progress {
 
 	.workspace {
 		grid-template-columns: 1fr;
+		grid-template-rows: auto minmax(0, 1fr);
 	}
 
 	.sidebar {
+		width: auto;
+		min-width: 0;
+		border-right: 0;
+		border-bottom: 1px solid var(--color-border-subtle);
+	}
+
+	.sidebar-chapter {
 		display: none;
 	}
 
-	.content {
-		padding: var(--layout-content-padding-y) var(--layout-content-padding-x);
+	.menu {
+		display: flex;
+		overflow-x: auto;
+		padding: var(--space-1) var(--layout-content-padding-x);
 	}
 
-	.page-workspace {
-		margin: calc(-1 * var(--layout-content-padding-y)) calc(-1 * var(--layout-content-padding-x));
+	.menu-item {
+		flex-shrink: 0;
+		white-space: nowrap;
 	}
 }

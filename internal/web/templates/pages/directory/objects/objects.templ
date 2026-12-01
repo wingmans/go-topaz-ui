@@ -1,7 +1,7 @@
 package objects
 
-import evaluatorpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory/evaluator"
 import "github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
+import templpkg "github.com/a-h/templ"
 
 templ ObjectsError(message string) {
 	@partials.PageError("Could not load objects.", message)
@@ -17,13 +17,13 @@ templ ObjectsPage(view ObjectsView) {
 			@partials.PageHeader("") {
 				<form
 					class="filter-strip objects-filter-strip"
-					hx-get="/ui/directory/objects"
+					hx-get={ partials.ObjectsPath }
 					hx-target="#content"
 					hx-trigger="change from:select, submit"
 					hx-swap="innerHTML"
 					hx-push-url="true"
+					hx-sync="closest .objects-layout:replace"
 				>
-					<button class="button button-primary objects-add-button" type="button" data-open-objects-dialog data-dialog="#objects-create-dialog" disabled?={ view.Type == "" }>+ Add</button>
 					<label>
 						<span>Object Type</span>
 						<select name="object_type">
@@ -36,6 +36,7 @@ templ ObjectsPage(view ObjectsView) {
 						<span>Object ID</span>
 						@partials.FilterSearchInput("object_id", view.ObjectID, "Any object", view.Type == "")
 					</label>
+						<button class="button button-primary objects-add-button" type="button" data-open-dialog data-dialog="#objects-create-dialog" disabled?={ view.Type == "" }>+ Add</button>
 				</form>
 			}
 			if len(view.Rows) == 0 && view.NextPageURL == "" {
@@ -59,25 +60,32 @@ templ ObjectsPage(view ObjectsView) {
 					</table>
 				</div>
 			}
-			if view.ObjectsDetail != nil {
-				@ObjectsDetail(*view.ObjectsDetail)
-			} else {
-				@ObjectsDetailEmpty()
-			}
+			@ObjectsDetail(view)
 		</div>
 		@ObjectsCreateDialog(view)
-		if view.ObjectsDetail != nil {
-			@ObjectsEditDialog(*view.ObjectsDetail, view.ObjectsDialog, view.ObjectsDialogError)
-			@ObjectsDeleteDialog(*view.ObjectsDetail, view.ObjectsDialog, view.ObjectsDialogError)
-		}
 	</section>
 }
 
 templ ObjectsRows(view ObjectsView) {
 	for _, object := range view.Rows {
+		{{ href := SelectionURL(view.Type, view.ObjectID, object.Type, object.ID) }}
 		<tr>
 			<td>{ object.Type }</td>
-			<td>@partials.HTMXCodeLink(objectsURL(object.Type, object.ID), object.ID)</td>
+			<td>
+					<a
+						href={ href }
+						hx-get={ href }
+						hx-target="#objects-detail"
+						hx-swap="outerHTML"
+						hx-push-url="true"
+						hx-sync="closest .objects-layout:replace"
+						data-object-type={ object.Type }
+						data-object-id={ object.ID }
+						if view.ObjectsDetail != nil && view.ObjectsDetail.ObjectType == object.Type && view.ObjectsDetail.ObjectID == object.ID {
+							aria-current="true"
+						}
+					><code>{ object.ID }</code></a>
+			</td>
 			<td>{ object.DisplayName }</td>
 		</tr>
 	}
@@ -88,39 +96,70 @@ templ ObjectsRows(view ObjectsView) {
 	}
 }
 
-templ ObjectsDetailEmpty() {
-	<aside id="objects-detail" class="objects-detail-panel">
-		<p class="muted">Select an object to view its properties and relations.</p>
-	</aside>
+templ ObjectsDetailUpdate(view ObjectsView) {
+	<div id="app-feedback" hx-swap-oob="innerHTML"></div>
+	@ObjectsDetail(view)
 }
 
-templ ObjectsDetail(view ObjectsDetailView) {
-	<aside id="objects-detail" class="objects-detail-panel">
-		<header class="panel-toolbar">
-			<strong>{ view.ObjectType }:{ view.ObjectID }</strong>
-			<span class="objects-detail-actions">
-				<button class="button" type="button" data-open-objects-dialog data-dialog="#objects-edit-dialog">Edit</button>
-				<button class="button button-danger" type="button" data-open-objects-dialog data-dialog="#objects-delete-dialog">Delete</button>
-			</span>
-		</header>
-		if view.DisplayName != "" {
-			<p class="muted">{ view.DisplayName }</p>
+templ ObjectsDetail(page ObjectsView) {
+	{{ view := page.ObjectsDetail }}
+	{{ heading := "Object details" }}
+	if view != nil {
+		{{ heading = view.ObjectType + ":" + view.ObjectID }}
+	}
+	<aside
+		id="objects-detail"
+		class="objects-detail-panel"
+		aria-labelledby="objects-detail-title"
+		if view != nil {
+			data-object-type={ view.ObjectType }
+			data-object-id={ view.ObjectID }
 		}
-		<h3>Properties</h3>
-		@jsonCode(view.PropertiesCode)
-		<h3>Incoming Relations</h3>
-		@objectRelations(view.Incoming)
-		<h3>Outgoing Relations</h3>
-		@objectRelations(view.Outgoing)
+	>
+		<header class="panel-toolbar">
+			<h2 id="objects-detail-title" title={ heading }>{ heading }</h2>
+			if view != nil {
+				<span class="objects-detail-actions">
+					<button class="button" type="button" data-open-dialog data-dialog="#objects-edit-dialog">Edit</button>
+					<button class="button button-danger" type="button" data-open-dialog data-dialog="#objects-delete-dialog">Delete</button>
+				</span>
+			}
+		</header>
+		<div class="objects-detail-content">
+			if view == nil {
+				<p class="muted">Select an object to view its properties and relations.</p>
+			} else {
+				if view.DisplayName != "" {
+					<p class="muted">{ view.DisplayName }</p>
+				}
+				<section>
+					<h3>Properties</h3>
+					@partials.JSONBlock(view.PropertiesCode, "object-instance-code")
+				</section>
+				<section>
+					<h3>Incoming Relations</h3>
+					@objectRelations(view.Incoming)
+				</section>
+				<section>
+					<h3>Outgoing Relations</h3>
+					@objectRelations(view.Outgoing)
+				</section>
+			}
+		</div>
+		if view != nil {
+			{{ actionURL := mutationURL(page) }}
+			@ObjectsEditDialog(*view, page.ObjectsDialog, page.ObjectsDialogError, actionURL)
+			@ObjectsDeleteDialog(*view, page.ObjectsDialog, page.ObjectsDialogError, actionURL)
+		}
 	</aside>
 }
 
 templ ObjectsCreateDialog(view ObjectsView) {
 	<dialog id="objects-create-dialog" class="modal-dialog modal-dialog-centered" open?={ view.ObjectsDialog == "create" }>
-		<form method="post" action="/ui/directory/objects" hx-post="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog" class="modal-card">
+		<form method="post" action={ partials.ObjectsPath } hx-post={ partials.ObjectsPath } hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog" class="modal-card">
 			<div class="modal-header">
 				<h2 id="objects-create-title">Add { view.Type }</h2>
-				<button class="icon-button" type="button" data-close-objects-dialog>×</button>
+				<button class="icon-button" type="button" data-close-dialog>×</button>
 			</div>
 			<div class="modal-body">
 				@partials.DialogFeedback("objects-create-dialog")
@@ -138,25 +177,26 @@ templ ObjectsCreateDialog(view ObjectsView) {
 				</label>
 			</div>
 			<div class="modal-footer">
-				<button class="button" type="button" data-close-objects-dialog>Cancel</button>
+				<button class="button" type="button" data-close-dialog>Cancel</button>
 				<button class="button button-primary" type="submit">Add</button>
 			</div>
 		</form>
 	</dialog>
 }
 
-templ ObjectsEditDialog(view ObjectsDetailView, dialog string, errorMessage string) {
+templ ObjectsEditDialog(view ObjectsDetailView, dialog string, errorMessage string, actionURL templpkg.SafeURL) {
 	<dialog id="objects-edit-dialog" class="modal-dialog modal-dialog-centered" open?={ dialog == "edit" }>
-		<form method="post" action="/ui/directory/objects" hx-put="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog" class="modal-card">
+		<form method="post" action={ actionURL } hx-put={ actionURL } hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog" class="modal-card">
 			<div class="modal-header">
 				<h2 id="objects-edit-title">Edit object</h2>
-				<button class="icon-button" type="button" data-close-objects-dialog>×</button>
+				<button class="icon-button" type="button" data-close-dialog>×</button>
 			</div>
 			<div class="modal-body">
 				@partials.DialogFeedback("objects-edit-dialog")
 				if dialog == "edit" && errorMessage != "" {
 					<div class="notice error">{ errorMessage }</div>
 				}
+				<input type="hidden" name="object_action" value="edit"/>
 				<input type="hidden" name="object_type" value={ view.ObjectType }/>
 				<input type="hidden" name="object_id" value={ view.ObjectID }/>
 				<label class="modal-field">
@@ -173,19 +213,19 @@ templ ObjectsEditDialog(view ObjectsDetailView, dialog string, errorMessage stri
 				</label>
 			</div>
 			<div class="modal-footer">
-				<button class="button" type="button" data-close-objects-dialog>Cancel</button>
+				<button class="button" type="button" data-close-dialog>Cancel</button>
 				<button class="button button-primary" type="submit">Save</button>
 			</div>
 		</form>
 	</dialog>
 }
 
-templ ObjectsDeleteDialog(view ObjectsDetailView, dialog string, errorMessage string) {
+templ ObjectsDeleteDialog(view ObjectsDetailView, dialog string, errorMessage string, actionURL templpkg.SafeURL) {
 	<dialog id="objects-delete-dialog" class="modal-dialog modal-dialog-centered" open?={ dialog == "delete" }>
-		<form method="post" action="/ui/directory/objects" hx-delete="/ui/directory/objects" hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog">
+		<form method="post" action={ actionURL } hx-delete={ actionURL } hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog">
 			<div class="modal-header">
 				<h2 id="objects-delete-title">Delete object</h2>
-				<button class="icon-button" type="button" data-close-objects-dialog>×</button>
+				<button class="icon-button" type="button" data-close-dialog>×</button>
 			</div>
 			<div class="modal-body">
 				@partials.DialogFeedback("objects-delete-dialog")
@@ -193,44 +233,33 @@ templ ObjectsDeleteDialog(view ObjectsDetailView, dialog string, errorMessage st
 					<div class="notice error">{ errorMessage }</div>
 				}
 				<p>This permanently deletes <strong>{ view.ObjectType }:{ view.ObjectID }</strong> and its relations.</p>
+				<input type="hidden" name="object_action" value="delete"/>
 				<input type="hidden" name="object_type" value={ view.ObjectType }/>
 				<input type="hidden" name="object_id" value={ view.ObjectID }/>
 			</div>
 			<div class="modal-footer">
-				<button class="button" type="button" data-close-objects-dialog>Cancel</button>
+				<button class="button" type="button" data-close-dialog>Cancel</button>
 				<button class="button button-danger" type="submit">Delete</button>
 			</div>
 		</form>
 	</dialog>
 }
 
-templ jsonCode(lines []evaluatorpages.JSONLine) {
-	<pre class="json-code object-instance-code"><code>
-		for _, line := range lines {
-			for _, token := range line.Tokens {
-				<span class={ token.Class }>{ token.Text }</span>
-			}
-		}
-	</code></pre>
-}
-
 templ objectRelations(rows []ObjectRelation) {
-	<div class="table-wrap">
-		<table class="relations-table object-instance-relations">
-			<thead>
-				<tr>
-					<th scope="col">Object</th>
-					<th scope="col">Relation</th>
-					<th scope="col">Subject</th>
-					<th scope="col">Subject Relation</th>
-				</tr>
-			</thead>
-			<tbody>
-				if len(rows) == 0 {
+	if len(rows) == 0 {
+		<p class="muted">No relations found.</p>
+	} else {
+		<div class="table-wrap">
+			<table class="relations-table object-instance-relations">
+				<thead>
 					<tr>
-						<td colspan="4" class="table-empty">No relations found.</td>
+						<th scope="col">Object</th>
+						<th scope="col">Relation</th>
+						<th scope="col">Subject</th>
+						<th scope="col">Subject Relation</th>
 					</tr>
-				} else {
+				</thead>
+				<tbody>
 					for _, relation := range rows {
 						<tr>
 							<td><code>{ relation.ObjectType + ":" + relation.ObjectID }</code></td>
@@ -239,8 +268,8 @@ templ objectRelations(rows []ObjectRelation) {
 							<td>{ relation.SubjectRelation }</td>
 						</tr>
 					}
-				}
-			</tbody>
-		</table>
-	</div>
+				</tbody>
+			</table>
+		</div>
+	}
 }

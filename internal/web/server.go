@@ -9,6 +9,7 @@ import (
 	"github.com/aserto-dev/go-topaz-ui/internal/web/authorizer"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/backend"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/directory"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
 )
 
 const (
@@ -18,7 +19,7 @@ const (
 	directoryEvaluatorPath  = "/ui/directory/evaluator"
 	directoryDangerPath     = "/ui/directory/danger"
 	directoryDangerZonePath = "/ui/directory/danger-zone"
-	directoryObjectsPath    = "/ui/directory/objects"
+	directoryObjectsPath    = partials.ObjectsPath
 	authorizerModulesPath   = "/ui/authorizer/modules"
 	authorizerEvaluatorPath = "/ui/authorizer/evaluator"
 	topazRequestTimeout     = 8 * time.Second

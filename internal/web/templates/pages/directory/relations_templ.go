@@ -397,7 +397,7 @@ func RelationsRows(view RelationsView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = partials.HTMXCodeLink(graphURL(relation.ObjectType, relation.ObjectID), relation.ObjectID).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = partials.HTMXCodeLink(partials.ObjectURL(relation.ObjectType, relation.ObjectID), relation.ObjectID).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -431,7 +431,7 @@ func RelationsRows(view RelationsView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = partials.HTMXCodeLink(graphURL(relation.SubjectType, relation.SubjectID), relation.SubjectID).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = partials.HTMXCodeLink(partials.ObjectURL(relation.SubjectType, relation.SubjectID), relation.SubjectID).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

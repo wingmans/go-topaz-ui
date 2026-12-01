@@ -5,9 +5,7 @@ import (
 	"sort"
 
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
-	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
 	directorypages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory"
-	evaluatorpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory/evaluator"
 )
 
 func manifestTypeOptions(manifest *domain.DirectoryManifest, selected string) []directorypages.TypeOption {
@@ -103,20 +101,4 @@ func sortedManifestTypeNames(types map[string]any) []string {
 
 func containsString(values []string, value string) bool {
 	return slices.Contains(values, value)
-}
-
-func highlightJSON(raw string) []evaluatorpages.JSONLine {
-	shared := jsonview.HighlightJSON(raw)
-
-	lines := make([]evaluatorpages.JSONLine, 0, len(shared))
-	for _, sharedLine := range shared {
-		line := evaluatorpages.JSONLine{Tokens: make([]evaluatorpages.JSONToken, 0, len(sharedLine.Tokens))}
-		for _, token := range sharedLine.Tokens {
-			line.Tokens = append(line.Tokens, evaluatorpages.JSONToken{Text: token.Text, Class: token.Class})
-		}
-
-		lines = append(lines, line)
-	}
-
-	return lines
 }

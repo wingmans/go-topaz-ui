@@ -45,7 +45,7 @@ func IndexPage(activeSection string, theme string, workspace templpkg.Component)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"htmx-config\" content='{\"defaultTimeout\":15000}'><title>Topaz Relations</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/image/planb_logo.svg\"><link rel=\"stylesheet\" href=\"/static/css/app.css\"><link rel=\"stylesheet\" href=\"/static/css/layout.css\"><link rel=\"stylesheet\" href=\"/static/css/tables.css\"><link rel=\"stylesheet\" href=\"/static/css/directory.css\"><link rel=\"stylesheet\" href=\"/static/css/authorizer.css\"><link rel=\"stylesheet\" href=\"/static/css/highlighter.css\"><link rel=\"stylesheet\" href=\"/static/css/graphviewer.css\"><script src=\"/static/js/htmx.min.js\"></script><script src=\"/static/vendor/monaco/min/vs/loader.js\" defer></script><script src=\"/static/js/graphviewer.js\" defer></script><script src=\"/static/js/manifest-editor.js\" defer></script><script src=\"/static/js/app.js\" defer></script></head><body><div class=\"app-shell\" hx-indicator:inherited=\"#app-pending\"><header class=\"topbar\"><div class=\"topbar-left\"><a class=\"brand\" href=\"/ui/authorizer/modules\"><img class=\"brand-logo\" src=\"/static/image/planb_logo.svg\" alt=\"Planbee\"> <span class=\"brand-name\">Planbee</span></a><nav class=\"app-switcher\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"htmx-config\" content='{\"defaultTimeout\":0}'><meta name=\"app-request-timeout\" content=\"15000\"><title>Topaz Relations</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/image/planb_logo.svg\"><link rel=\"stylesheet\" href=\"/static/css/app.css\"><link rel=\"stylesheet\" href=\"/static/css/layout.css\"><link rel=\"stylesheet\" href=\"/static/css/tables.css\"><link rel=\"stylesheet\" href=\"/static/css/directory.css\"><link rel=\"stylesheet\" href=\"/static/css/authorizer.css\"><link rel=\"stylesheet\" href=\"/static/css/highlighter.css\"><link rel=\"stylesheet\" href=\"/static/css/graphviewer.css\"><script src=\"/static/js/htmx.min.js\"></script><script src=\"/static/vendor/monaco/min/vs/loader.js\" defer></script><script src=\"/static/js/graphviewer.js\" defer></script><script src=\"/static/js/manifest-editor.js\" defer></script><script src=\"/static/js/app.js\" defer></script></head><body><div class=\"app-shell\" hx-indicator:inherited=\"#app-pending\"><header class=\"topbar\"><div class=\"topbar-left\"><a class=\"brand\" href=\"/ui/authorizer/modules\"><img class=\"brand-logo\" src=\"/static/image/planb_logo.svg\" alt=\"Planbee\"> <span class=\"brand-name\">Planbee</span></a><nav class=\"app-switcher\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -177,7 +177,7 @@ func browserErrorTemplates(kind string, title string) templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression("app-" + kind + "-read").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 76, Col: 39}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 77, Col: 39}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
 		if templ_7745c5c3_Err != nil {
@@ -198,7 +198,7 @@ func browserErrorTemplates(kind string, title string) templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression("app-" + kind + "-write").Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 79, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 80, Col: 40}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
 		if templ_7745c5c3_Err != nil {
@@ -453,7 +453,7 @@ func ModelRefreshButton(refreshPath string) templ.Component {
 		var templ_7745c5c3_Var17 string
 		templ_7745c5c3_Var17, templ_7745c5c3_Err = templruntime.NewAttributeExpression(refreshPath).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 144, Col: 22}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 145, Col: 22}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var17)
 		if templ_7745c5c3_Err != nil {
@@ -491,7 +491,7 @@ func RefreshButton(refreshPath string, refreshTarget string) templ.Component {
 		var templ_7745c5c3_Var19 string
 		templ_7745c5c3_Var19, templ_7745c5c3_Err = templruntime.NewAttributeExpression(refreshPath).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 157, Col: 22}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 158, Col: 22}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var19)
 		if templ_7745c5c3_Err != nil {
@@ -504,7 +504,7 @@ func RefreshButton(refreshPath string, refreshTarget string) templ.Component {
 		var templ_7745c5c3_Var20 string
 		templ_7745c5c3_Var20, templ_7745c5c3_Err = templruntime.NewAttributeExpression(refreshTarget).Resolve(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 158, Col: 27}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/templates/base/layout.templ`, Line: 159, Col: 27}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var20)
 		if templ_7745c5c3_Err != nil {

@@ -137,6 +137,7 @@ func TestAuthorizerEvaluatorGeneratesCopyCommands(t *testing.T) {
 	body := html.UnescapeString(recorder.Body.String())
 
 	for _, want := range []string{
+		">GrpCurl</span>",
 		`value="grpcurl" aria-pressed="true" data-copy-command-option="` + grpcurl,
 		`value="curl" aria-pressed="false" data-copy-command-option="` + curl,
 	} {

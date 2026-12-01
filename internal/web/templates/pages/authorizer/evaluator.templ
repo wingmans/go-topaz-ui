@@ -101,14 +101,14 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 							<span>Request</span>
 							@partials.CopyCommand(commands, copyTool)
 						</header>
-						@JSONBlock(view.RequestJSON)
+						@partials.JSONBlock(view.RequestJSON, "")
 					</div>
 					<div class="evaluator-json-panel">
 						<header class="evaluator-panel-header">Output</header>
 						if view.Error != "" {
 							<div class="notice error evaluator-error"><strong>Request failed.</strong><span>{ view.Error }</span></div>
 						} else {
-							@JSONBlock(view.ResultJSON)
+							@partials.JSONBlock(view.ResultJSON, "")
 						}
 					</div>
 					if view.ResultJSON != nil && view.Operation == "QUERY" && (view.Trace || view.TraceSummary) {
@@ -117,13 +117,13 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 							<div class="evaluator-trace-content">
 								if view.Trace {
 									<div class="evaluator-trace-result">
-										@JSONBlock(view.TraceJSON)
+										@partials.JSONBlock(view.TraceJSON, "")
 									</div>
 								}
 								if view.TraceSummary {
 									<div class="evaluator-trace-result evaluator-trace-result-with-title">
 										<strong>Trace Summary</strong>
-										@JSONBlock(view.TraceSummaryJSON)
+										@partials.JSONBlock(view.TraceSummaryJSON, "")
 									</div>
 								}
 							</div>
@@ -133,16 +133,4 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 			</div>
 		</form>
 	</section>
-}
-
-templ JSONBlock(lines []JSONLine) {
-	<pre class="json-code"><code>
-		for _, line := range lines {
-			<span class="json-line">
-				for _, token := range line.Tokens {
-					<span class={ token.Class }>{ token.Text }</span>
-				}
-			</span>
-		}
-	</code></pre>
 }

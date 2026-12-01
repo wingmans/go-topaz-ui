@@ -1,5 +1,7 @@
 package authorizer
 
+import "github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
+
 type EvaluatorView struct {
 	Operation        string
 	OperationOptions []Option
@@ -20,10 +22,10 @@ type EvaluatorView struct {
 	TraceSummary     bool
 	Metrics          bool
 	CanRun           bool
-	RequestJSON      []JSONLine
-	ResultJSON       []JSONLine
-	TraceJSON        []JSONLine
-	TraceSummaryJSON []JSONLine
+	RequestJSON      []jsonview.JSONLine
+	ResultJSON       []jsonview.JSONLine
+	TraceJSON        []jsonview.JSONLine
+	TraceSummaryJSON []jsonview.JSONLine
 	Error            string
 }
 
@@ -31,15 +33,6 @@ type Option struct {
 	Value    string
 	Label    string
 	Selected bool
-}
-
-type JSONLine struct {
-	Tokens []JSONToken
-}
-
-type JSONToken struct {
-	Text  string
-	Class string
 }
 
 type ModulesView struct {

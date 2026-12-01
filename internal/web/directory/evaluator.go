@@ -113,7 +113,7 @@ func (h Handler) newEvaluatorView(
 		}
 	}
 
-	var traceJSON []evaluatorpages.JSONLine
+	var traceJSON []jsonview.JSONLine
 
 	if checkResult, ok := result.(*domain.DirectoryCheckResponse); ok && checkResult.Trace != nil && runError == "" && selection.Trace {
 		traceJSON = directoryEvaluatorJSON(true, *checkResult.Trace)
@@ -244,12 +244,12 @@ func (h Handler) fetchEvaluatorOptions(
 	return objects, subjects, nil
 }
 
-func directoryEvaluatorJSON(show bool, value any) []evaluatorpages.JSONLine {
+func directoryEvaluatorJSON(show bool, value any) []jsonview.JSONLine {
 	if !show {
 		return nil
 	}
 
-	return highlightJSON(jsonview.PrettyJSON(value))
+	return jsonview.HighlightJSON(jsonview.PrettyJSON(value))
 }
 
 func directoryEvaluatorVisibility(request string) (bool, bool, bool, bool) {

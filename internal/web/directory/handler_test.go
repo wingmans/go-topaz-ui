@@ -186,6 +186,25 @@ func (r *pagedRelationsTestReader) GetRelations(
 	return response, nil
 }
 
+func TestRelationsLinksEscapeObjectAndSubjectIDs(t *testing.T) {
+	handler := directory.NewHandler(&pagedRelationsTestReader{}, nil)
+	request := httptest.NewRequestWithContext(context.Background(), http.MethodGet,
+		"/ui/directory/relations?object_type=group&object_id=one%26two&subject_type=user&subject_id=beth%2Btest%40example.com", nil)
+	recorder := httptest.NewRecorder()
+
+	handler.Relations(recorder, request)
+
+	body := recorder.Body.String()
+	for _, link := range []string{
+		`href="/ui/directory/objects?object_type=group&amp;object_id=one%26two"`,
+		`href="/ui/directory/objects?object_type=user&amp;object_id=beth%2Btest%40example.com"`,
+	} {
+		if !strings.Contains(body, link) {
+			t.Errorf("Relations() response does not contain %s", link)
+		}
+	}
+}
+
 func TestRelationsRendersInfiniteScrollTrigger(t *testing.T) {
 	reader := &pagedRelationsTestReader{}
 	handler := directory.NewHandler(reader, nil)
@@ -355,7 +374,10 @@ func TestObjectsPagingPassesTokenAndReturnsRowsOnly(t *testing.T) {
 }
 
 type objectsTestWriter struct {
-	setObject bool
+	setObject     bool
+	deletedID     string
+	deletedType   string
+	withRelations bool
 }
 
 func (w *objectsTestWriter) DeleteManifest(context.Context) error { return nil }
@@ -368,7 +390,32 @@ func (w *objectsTestWriter) SetObject(context.Context, string, string, string) e
 	return nil
 }
 
-func (w *objectsTestWriter) DeleteObject(context.Context, string, string, bool) error { return nil }
+func (w *objectsTestWriter) DeleteObject(_ context.Context, objectType, objectID string, withRelations bool) error {
+	w.deletedType = objectType
+	w.deletedID = objectID
+	w.withRelations = withRelations
+
+	return nil
+}
+
+func TestObjectsNativeDeletePreservesList(t *testing.T) {
+	writer := &objectsTestWriter{}
+	handler := directory.NewHandler(objectsTestReader{}, writer)
+	request := httptest.NewRequestWithContext(context.Background(), http.MethodPost,
+		"/ui/directory/objects?list_type=user&list_id=", strings.NewReader("object_action=delete&object_type=user&object_id=beth%40example.com"))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	recorder := httptest.NewRecorder()
+	handler.Objects(recorder, request)
+
+	if writer.setObject || writer.deletedType != "user" || writer.deletedID != "beth@example.com" || !writer.withRelations {
+		t.Fatalf("native Delete did not delete the requested object and its relations: %+v", writer)
+	}
+
+	if recorder.Code != http.StatusSeeOther || recorder.Header().Get("Location") != "/ui/directory/objects?object_type=user" {
+		t.Fatalf("native Delete returned %d to %q", recorder.Code, recorder.Header().Get("Location"))
+	}
+}
 
 func TestObjectsMutationPreservesPushURLAndPartialResponse(t *testing.T) {
 	writer := &objectsTestWriter{}
@@ -427,6 +474,71 @@ func TestObjectsFiltersBySubmittedObjectID(t *testing.T) {
 
 	if !strings.Contains(body, `name="object_id" value="beth@example.com"`) {
 		t.Fatal("Objects() response does not preserve the submitted object ID filter")
+	}
+}
+
+type objectSelectionTestReader struct {
+	objectsTestReader
+
+	listCalls int
+}
+
+func (r *objectSelectionTestReader) GetObjects(_ context.Context, objectType, _ string) (*domain.DirectoryObjectsResponse, error) {
+	r.listCalls++
+	results := []domain.DirectoryObject{
+		{Type: objectType, ID: "beth@example.com"},
+		{Type: objectType, ID: "leila@example.com"},
+	}
+
+	return &domain.DirectoryObjectsResponse{Results: &results}, nil
+}
+
+func TestObjectsSelectionKeepsListFilterSeparate(t *testing.T) {
+	const selection = "/ui/directory/objects?object_type=user&selected_id=beth%40example.com&selected_type=user"
+
+	for _, tt := range []struct {
+		name      string
+		target    string
+		listCalls int
+	}{
+		{name: "detail swap", target: "aside#objects-detail"},
+		{name: "direct link", listCalls: 1},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			reader := &objectSelectionTestReader{}
+			handler := directory.NewHandler(reader, nil)
+
+			request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, selection, nil)
+			if tt.target != "" {
+				request.Header.Set("Hx-Request", "true")
+				request.Header.Set("Hx-Target", tt.target)
+			}
+
+			recorder := httptest.NewRecorder()
+
+			handler.Objects(recorder, request)
+
+			if recorder.Code != http.StatusOK {
+				t.Fatalf("Objects() status = %d, want %d", recorder.Code, http.StatusOK)
+			}
+
+			if reader.listCalls != tt.listCalls {
+				t.Errorf("GetObjects() calls = %d, want %d", reader.listCalls, tt.listCalls)
+			}
+
+			body := recorder.Body.String()
+			if !strings.Contains(body, `>user:beth@example.com</h2>`) {
+				t.Fatal("Objects() response does not include the selected details")
+			}
+
+			if got, want := strings.Contains(body, `class="relations-table object-table"`), tt.listCalls > 0; got != want {
+				t.Errorf("Objects() includes the table = %t, want %t", got, want)
+			}
+
+			if tt.listCalls > 0 && !strings.Contains(body, `<code>leila@example.com</code>`) {
+				t.Error("the selected object suppressed another row in the filtered list")
+			}
+		})
 	}
 }
 
@@ -504,7 +616,7 @@ func TestDirectoryEvaluatorGeneratesCopyCommands(t *testing.T) {
 
 	for _, want := range []string{
 		`name="copy_tool" value="curl"`,
-		">Copy as curl</span>",
+		">Curl</span>",
 		`value="grpcurl" aria-pressed="false" data-copy-command-option="` + grpcurl,
 		`value="curl" aria-pressed="true" data-copy-command-option="` + curl + `"`,
 	} {

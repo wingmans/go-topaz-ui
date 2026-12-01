@@ -5,8 +5,9 @@ import (
 
 	"github.com/a-h/templ"
 
+	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
 	directorypages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory"
-	evaluatorpages "github.com/aserto-dev/go-topaz-ui/internal/web/templates/pages/directory/evaluator"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
 )
 
 type ObjectsView struct {
@@ -21,6 +22,7 @@ type ObjectsView struct {
 	ObjectsDialogError string
 	ObjectsFormID      string
 	ObjectsFormName    string
+	SelectedFromList   bool
 }
 
 type ObjectRow struct {
@@ -37,16 +39,30 @@ type ObjectsDetailView struct {
 	ObjectID       string
 	ObjectType     string
 	DisplayName    string
-	PropertiesCode []evaluatorpages.JSONLine
+	PropertiesCode []jsonview.JSONLine
 	Incoming       []ObjectRelation
 	Outgoing       []ObjectRelation
 }
 
-func objectsURL(objectType, objectID string) templ.SafeURL {
-	query := "?object_type=" + url.QueryEscape(objectType)
-	if objectID != "" {
-		query += "&object_id=" + url.QueryEscape(objectID)
+func SelectionURL(listType, listID, selectedType, selectedID string) templ.SafeURL {
+	query := url.Values{"selected_type": {selectedType}, "selected_id": {selectedID}}
+	if listType != "" {
+		query.Set("object_type", listType)
 	}
 
-	return templ.URL("/ui/directory/objects" + query)
+	if listID != "" {
+		query.Set("object_id", listID)
+	}
+
+	return templ.URL(partials.ObjectsPath + "?" + query.Encode())
+}
+
+func mutationURL(view ObjectsView) templ.SafeURL {
+	if !view.SelectedFromList {
+		return partials.ObjectsPath
+	}
+
+	query := url.Values{"list_type": {view.Type}, "list_id": {view.ObjectID}}
+
+	return templ.URL(partials.ObjectsPath + "?" + query.Encode())
 }

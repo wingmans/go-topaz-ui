@@ -1,0 +1,15 @@
+package partials
+
+import "github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
+
+templ JSONBlock(lines []jsonview.JSONLine, className string) {
+	<pre class={ "json-code", className }><code>
+		for _, line := range lines {
+			<span class="json-line">
+				for _, token := range line.Tokens {
+					<span class={ token.Class }>{ token.Text }</span>
+				}
+			</span>
+		}
+	</code></pre>
+}

@@ -22,37 +22,41 @@
 
 		if (!yamlThemeDefined) {
 			var lightTheme = document.documentElement.dataset.theme === "light";
+			var styles = getComputedStyle(document.documentElement);
+			var color = function (name) {
+				return styles.getPropertyValue("--color-" + name).trim();
+			};
+			var syntaxColors = {
+				type: "namespace",
+				string: "string",
+				number: "number",
+				keyword: "keyword",
+				comment: "comment",
+				operators: "text",
+				delimiter: "text",
+				tag: "namespace",
+				namespace: "function"
+			};
+
 			monaco.editor.defineTheme("planbee-yaml", {
 				base: lightTheme ? "vs" : "vs-dark",
 				inherit: true,
-				rules: [
-					{ token: "type", foreground: "00BFFF" },
-					{ token: "type.yaml", foreground: "00BFFF" },
-					{ token: "string", foreground: "57E36F" },
-					{ token: "string.yaml", foreground: "57E36F" },
-					{ token: "number", foreground: "F59E0B" },
-					{ token: "number.yaml", foreground: "F59E0B" },
-					{ token: "keyword", foreground: "D8A7FF" },
-					{ token: "keyword.yaml", foreground: "D8A7FF" },
-					{ token: "comment", foreground: "A8B3BD", fontStyle: "italic" },
-					{ token: "comment.yaml", foreground: "A8B3BD", fontStyle: "italic" },
-					{ token: "operators", foreground: "C7D0D9" },
-					{ token: "operators.yaml", foreground: "C7D0D9" },
-					{ token: "delimiter", foreground: "C7D0D9" },
-					{ token: "delimiter.yaml", foreground: "C7D0D9" },
-					{ token: "tag", foreground: "8CC8FF" },
-					{ token: "tag.yaml", foreground: "8CC8FF" },
-					{ token: "namespace", foreground: "F0A6CA" }
-				],
+				rules: Object.entries(syntaxColors).flatMap(function ([token, syntaxColor]) {
+					var foreground = color("syntax-" + syntaxColor).slice(1);
+					var fontStyle = token === "comment" ? "italic" : undefined;
+					return [
+						{ token, foreground, fontStyle },
+						{ token: token + ".yaml", foreground, fontStyle }
+					];
+				}),
 				colors: {
-					"editor.background": lightTheme ? "#FFFFFF" : "#121212",
-					"editor.foreground": lightTheme ? "#20252B" : "#E7E7E7",
-					"editorLineNumber.foreground": lightTheme ? "#7A8490" : "#8A8F98",
-					"editorLineNumber.activeForeground": lightTheme ? "#20252B" : "#E7E7E7",
-					"editorIndentGuide.background": lightTheme ? "#D7DDE4" : "#414141",
-					"editorIndentGuide.activeBackground": lightTheme ? "#B8C1CB" : "#5B5B5B",
-					"editorCursor.foreground": lightTheme ? "#20252B" : "#E7E7E7",
-					"editor.selectionBackground": lightTheme ? "#BBD7F2" : "#264F78"
+					"editor.background": color(lightTheme ? "surface-panel" : "surface-canvas"),
+					"editor.foreground": color("text-primary"),
+					"editorLineNumber.foreground": color("text-muted"),
+					"editorLineNumber.activeForeground": color("text-primary"),
+					"editorIndentGuide.background": color("border-default"),
+					"editorIndentGuide.activeBackground": color("border-strong"),
+					"editorCursor.foreground": color("text-primary")
 				}
 			});
 			yamlThemeDefined = true;

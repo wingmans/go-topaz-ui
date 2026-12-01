@@ -99,10 +99,10 @@ templ RelationsRows(view RelationsView) {
 	for _, relation := range view.Rows {
 		<tr>
 			<td>{ relation.ObjectType }</td>
-			<td>@partials.HTMXCodeLink(graphURL(relation.ObjectType, relation.ObjectID), relation.ObjectID)</td>
+			<td>@partials.HTMXCodeLink(partials.ObjectURL(relation.ObjectType, relation.ObjectID), relation.ObjectID)</td>
 			<td>{ relation.Relation }</td>
 			<td>{ relation.SubjectType }</td>
-			<td>@partials.HTMXCodeLink(graphURL(relation.SubjectType, relation.SubjectID), relation.SubjectID)</td>
+			<td>@partials.HTMXCodeLink(partials.ObjectURL(relation.SubjectType, relation.SubjectID), relation.SubjectID)</td>
 			<td>
 				if relation.SubjectRelation != "" {
 					{ relation.SubjectRelation }

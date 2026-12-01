@@ -389,6 +389,10 @@ textarea.evaluator-control {
 	text-transform: uppercase;
 }
 
+.evaluator-panel-header:has(> .copy-command) {
+	padding-block-end: var(--space-2);
+}
+
 .copy-command {
 	--copy-command-border: #155e50;
 	font-size: var(--font-size-body);

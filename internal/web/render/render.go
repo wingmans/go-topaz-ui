@@ -61,16 +61,7 @@ func SectionPage(
 // PageRenderModeFor determines the rendering mode for the current request
 // based on the Hx-Request and Hx-Target headers.
 func PageRenderModeFor(r *http.Request) PageRenderMode {
-	if !isHTMXUpdate(r) {
-		return PageRenderFull
-	}
-
-	target := r.Header.Get("Hx-Target")
-	if _, id, ok := strings.Cut(target, "#"); ok {
-		target = id
-	}
-
-	switch target {
+	switch HTMXTargetID(r) {
 	case "workspace":
 		return PageRenderWorkspace
 	case "content":
@@ -78,6 +69,20 @@ func PageRenderModeFor(r *http.Request) PageRenderMode {
 	default:
 		return PageRenderFull
 	}
+}
+
+// HTMXTargetID returns the target ID for an update outside history restoration.
+func HTMXTargetID(r *http.Request) string {
+	if !isHTMXUpdate(r) {
+		return ""
+	}
+
+	target := r.Header.Get("Hx-Target")
+	if _, id, ok := strings.Cut(target, "#"); ok {
+		return id
+	}
+
+	return target
 }
 
 // isHTMXUpdate determines if the current request is an HTMX update request.
