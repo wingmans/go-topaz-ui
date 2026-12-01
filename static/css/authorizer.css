@@ -79,13 +79,6 @@
 	overflow: hidden;
 }
 
-.authorizer-evaluator-form {
-	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
-	height: 100%;
-	gap: 0;
-}
-
 .authorizer-evaluator-grid {
 	display: grid;
 	grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
@@ -166,12 +159,6 @@
 	gap: var(--space-2);
 }
 
-.evaluator-trace-content .json-code {
-	height: 100%;
-	min-height: 0;
-	max-height: none;
-}
-
 .authorizer-evaluator-checks {
 	display: grid;
 	gap: var(--space-3);
@@ -209,10 +196,6 @@
 
 	.authorizer-evaluator-grid {
 		grid-template-columns: 1fr;
-		height: auto;
-	}
-
-	.authorizer-evaluator-form {
 		height: auto;
 	}
 

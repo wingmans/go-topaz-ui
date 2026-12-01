@@ -182,7 +182,6 @@
 	border-radius: 0 var(--radius-control) var(--radius-control) 0;
 	background: var(--color-surface-canvas);
 	color: var(--color-text-primary);
-	font-size: 0;
 	cursor: pointer;
 }
 
@@ -339,7 +338,7 @@
 	flex: 1;
 }
 
-.filter-strip label {
+.filter-strip > :is(label, .filter-search-field) {
 	display: grid;
 	align-content: center;
 	gap: var(--space-1);
@@ -393,17 +392,6 @@
 
 .directory-evaluator-filter-strip .evaluator-output-label {
 	padding-inline-start: calc(var(--space-6) + 1px);
-}
-
-.evaluator-form {
-	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
-	height: 100%;
-	gap: 0;
-}
-
-.evaluator-field {
-	text-transform: uppercase;
 }
 
 .evaluator-body {
@@ -475,24 +463,6 @@
 	grid-column: 1 / -1;
 }
 
-.evaluator-json-panel {
-	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
-	min-width: 0;
-	min-height: 0;
-	overflow: hidden;
-}
-
-.evaluator-json-panel .json-code {
-	height: 100%;
-	min-height: 0;
-	max-height: none;
-}
-
-.evaluator-error {
-	margin: var(--space-3);
-}
-
 .danger-zone-page {
 	display: flex;
 	flex-direction: column;
@@ -540,10 +510,6 @@
 		grid-template-columns: 1fr;
 		height: auto;
 		min-height: auto;
-	}
-
-	.evaluator-form {
-		height: auto;
 	}
 
 	.directory-evaluator {

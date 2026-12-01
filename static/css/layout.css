@@ -223,7 +223,7 @@ dialog.htmx-request .dialog-progress {
 		align-items: center;
 		flex-direction: row;
 		flex-wrap: wrap;
-		padding: 10px 14px;
+		padding: 10px var(--layout-content-padding-x);
 	}
 
 	.topbar-left {

@@ -23,11 +23,11 @@ templ DangerZonePage(deleteURL string, success string, errorMessage string) {
 				<button class="button button-danger" type="button" data-open-dialog data-dialog="#delete-directory-dialog">Delete directory</button>
 			</div>
 		</div>
-		<dialog id="delete-directory-dialog" class="modal-dialog modal-dialog-centered">
+		<dialog id="delete-directory-dialog" class="modal-dialog modal-dialog-centered" aria-labelledby="delete-directory-title">
 			<form class="modal-card" hx-delete={ deleteURL } hx-target="#content" hx-swap="innerHTML" hx-indicator="closest dialog">
 				<div class="modal-header">
 					<h2 id="delete-directory-title">Delete directory</h2>
-					<button class="icon-button" type="button" data-close-dialog>×</button>
+					@partials.CloseDialogButton()
 				</div>
 				<div class="modal-body">
 					@partials.DialogFeedback("delete-directory-dialog")

@@ -6,8 +6,11 @@
 
 .relations-table {
 	width: 100%;
-	min-width: var(--relations-table-min-width);
 	border-collapse: collapse;
+}
+
+.relations-panel .relations-table {
+	min-width: var(--relations-table-min-width);
 }
 
 .object-table {
@@ -101,4 +104,10 @@ td code {
 .relations-panel .relations-table th:nth-child(4),
 .relations-panel .relations-table td:nth-child(4) {
 	padding-left: var(--space-6);
+}
+
+@media (max-width: 720px) {
+	.object-instance-relations :is(th, td) {
+		padding-inline: var(--space-2);
+	}
 }

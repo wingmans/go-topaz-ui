@@ -29,10 +29,7 @@ templ RelationsPage(view RelationsView) {
 						}
 					</select>
 				</label>
-				<label>
-					<span>Object ID</span>
-					@partials.FilterSearchInput("object_id", view.ObjectID,	"Any object", view.ObjectType == "")
-				</label>
+				@partials.FilterSearchInput("object_id", "Object ID", view.ObjectID, "Any object", view.ObjectType == "")
 				<label>
 					<span>Relation</span>
 					<select name="relation" disabled?={ view.ObjectType == "" }>
@@ -49,10 +46,7 @@ templ RelationsPage(view RelationsView) {
 						}
 					</select>
 				</label>
-				<label>
-					<span>Subject ID</span>
-					@partials.FilterSearchInput("subject_id", view.SubjectID, "Any subject", view.SubjectType == "")
-				</label>
+				@partials.FilterSearchInput("subject_id", "Subject ID", view.SubjectID, "Any subject", view.SubjectType == "")
 				<label>
 					<span>Subject Relation</span>
 					<select name="subject_relation" disabled?={ view.SubjectType == "" }>

@@ -56,7 +56,7 @@ func EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyToo
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"page page-workspace authorizer-evaluator\"><form class=\"authorizer-evaluator-form\" method=\"get\" hx-get=\"/ui/authorizer/evaluator\" hx-target=\"#content\" hx-trigger=\"change from:select, submit\" hx-swap=\"innerHTML\" hx-push-url=\"true\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"page page-workspace authorizer-evaluator\"><form class=\"evaluator-form\" method=\"get\" hx-get=\"/ui/authorizer/evaluator\" hx-target=\"#content\" hx-trigger=\"change from:select, submit\" hx-swap=\"innerHTML\" hx-push-url=\"true\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

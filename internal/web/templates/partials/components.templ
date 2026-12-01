@@ -40,11 +40,19 @@ templ DialogFeedback(dialogID string) {
 	<div id={ dialogID + "-feedback" } class="dialog-feedback" aria-live="polite" aria-atomic="true"></div>
 }
 
-templ FilterSearchInput(name string, value string, placeholder string, disabled bool) {
-	<span class="filter-search-control">
-		<input class="object-find-input" type="text" name={ name } value={ value } placeholder={ placeholder } disabled?={ disabled } />
-		<button class="filter-search-button" type="submit" disabled?={ disabled }>⌕</button>
-	</span>
+templ CloseDialogButton() {
+	<button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button>
+}
+
+templ FilterSearchInput(name string, label string, value string, placeholder string, disabled bool) {
+	{{ inputID := "filter-" + name }}
+	<div class="filter-search-field">
+		<label for={ inputID }>{ label }</label>
+		<span class="filter-search-control">
+			<input id={ inputID } class="object-find-input" type="text" name={ name } value={ value } placeholder={ placeholder } disabled?={ disabled }/>
+			<button class="filter-search-button" type="submit" aria-label={ "Search by " + label } disabled?={ disabled }></button>
+		</span>
+	</div>
 }
 
 templ HTMXCodeLink(url templpkg.SafeURL, label string) {

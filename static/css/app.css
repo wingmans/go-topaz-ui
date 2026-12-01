@@ -83,6 +83,11 @@
 	--color-accent-text: var(--palette-accent-light);
 	--color-danger-border: var(--palette-danger);
 	--color-danger-surface: var(--palette-danger-dark);
+	--color-copy-command-background: #047857;
+	--color-copy-command-hover: #065f46;
+	--color-copy-command-border: #064e3b;
+	--color-copy-command-text: #fff;
+	--color-copy-command-icon: #bbf7d0;
 
 	--color-graph-entity: #ffa14a;
 	--color-graph-permission: #844aff;
@@ -304,6 +309,13 @@ h3 {
 	font-weight: var(--font-weight-regular);
 }
 
+.evaluator-form {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	height: 100%;
+	gap: 0;
+}
+
 .evaluator-request-selector {
 	grid-area: request;
 	display: flex;
@@ -339,6 +351,7 @@ h3 {
 	font-size: var(--font-size-label);
 	font-weight: var(--font-weight-bold);
 	text-align: left;
+	text-transform: uppercase;
 }
 
 .evaluator-control {
@@ -375,6 +388,23 @@ textarea.evaluator-control {
 	gap: var(--space-5);
 }
 
+.evaluator-json-panel {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.evaluator-json-panel .json-code {
+	height: 100%;
+	min-height: 0;
+}
+
+.evaluator-error {
+	margin: var(--space-3);
+}
+
 .evaluator-panel-header {
 	display: flex;
 	position: relative;
@@ -394,7 +424,6 @@ textarea.evaluator-control {
 }
 
 .copy-command {
-	--copy-command-border: #155e50;
 	font-size: var(--font-size-body);
 	text-transform: none;
 }
@@ -403,10 +432,10 @@ textarea.evaluator-control {
 	display: grid;
 	grid-template-columns: 1fr var(--control-height);
 	min-height: var(--control-height);
-	border: 1px solid var(--copy-command-border);
+	border: 1px solid var(--color-copy-command-border);
 	border-radius: var(--radius-control);
-	background: #059669;
-	color: #fff;
+	background: var(--color-copy-command-background);
+	color: var(--color-copy-command-text);
 	box-shadow: 0 4px 8px #0005;
 }
 
@@ -424,7 +453,7 @@ textarea.evaluator-control {
 }
 
 .copy-command-controls button:enabled:hover {
-	box-shadow: inset 0 0 0 100px #ffffff0a;
+	background: var(--color-copy-command-hover);
 }
 
 .copy-command-controls button:focus-visible {
@@ -445,7 +474,7 @@ textarea.evaluator-control {
 	position: relative;
 	flex: 0 0 var(--space-4);
 	height: var(--space-3);
-	color: #bbf7d0;
+	color: var(--color-copy-command-icon);
 }
 
 .copy-command-terminal::before,
@@ -477,7 +506,7 @@ textarea.evaluator-control {
 .copy-command-controls .copy-command-toggle {
 	anchor-name: --copy-command-toggle;
 	padding: 0;
-	border-left: 1px solid var(--copy-command-border);
+	border-left: 1px solid var(--color-copy-command-border);
 	border-radius: 0 var(--radius-control) var(--radius-control) 0;
 }
 
@@ -538,6 +567,10 @@ textarea.evaluator-control {
 }
 
 @media (max-width: 900px) {
+	.evaluator-form {
+		height: auto;
+	}
+
 	.evaluator-toolbar {
 		grid-template-columns: minmax(0, 1fr) auto;
 		grid-template-areas:

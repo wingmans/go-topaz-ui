@@ -44,23 +44,35 @@
 		});
 	};
 
-	const fit = (state) => {
+	const viewportGeometry = (state) => {
 		const bounds = state.content.getBBox();
 		const viewBox = state.svg.viewBox.baseVal;
 		const svgBounds = state.svg.getBoundingClientRect();
 		if (!bounds.width || !bounds.height || !viewBox.width || !viewBox.height || !svgBounds.width || !svgBounds.height) {
-			return false;
+			return null;
 		}
 
-		const padding = 48;
 		const unitPerPixel = Math.max(
 			viewBox.width / svgBounds.width,
 			viewBox.height / svgBounds.height,
 		);
-		const visibleWidth = state.canvas.clientWidth * unitPerPixel;
-		const visibleHeight = state.canvas.clientHeight * unitPerPixel;
-		const visibleX = viewBox.x + state.canvas.scrollLeft * unitPerPixel;
-		const visibleY = viewBox.y + state.canvas.scrollTop * unitPerPixel;
+		return {
+			bounds,
+			visibleX: viewBox.x + state.canvas.scrollLeft * unitPerPixel,
+			visibleY: viewBox.y + state.canvas.scrollTop * unitPerPixel,
+			visibleWidth: state.canvas.clientWidth * unitPerPixel,
+			visibleHeight: state.canvas.clientHeight * unitPerPixel,
+		};
+	};
+
+	const fit = (state) => {
+		const geometry = viewportGeometry(state);
+		if (!geometry) {
+			return false;
+		}
+
+		const { bounds, visibleX, visibleY, visibleWidth, visibleHeight } = geometry;
+		const padding = 48;
 		const scale = clamp(Math.min(
 			(visibleWidth - padding * 2) / bounds.width,
 			(visibleHeight - padding * 2) / bounds.height,
@@ -76,21 +88,12 @@
 	};
 
 	const graphIsVisible = (state) => {
-		const bounds = state.content.getBBox();
-		const viewBox = state.svg.viewBox.baseVal;
-		const svgBounds = state.svg.getBoundingClientRect();
-		if (!bounds.width || !bounds.height || !viewBox.width || !viewBox.height || !svgBounds.width || !svgBounds.height) {
+		const geometry = viewportGeometry(state);
+		if (!geometry) {
 			return false;
 		}
 
-		const unitPerPixel = Math.max(
-			viewBox.width / svgBounds.width,
-			viewBox.height / svgBounds.height,
-		);
-		const visibleX = viewBox.x + state.canvas.scrollLeft * unitPerPixel;
-		const visibleY = viewBox.y + state.canvas.scrollTop * unitPerPixel;
-		const visibleWidth = state.canvas.clientWidth * unitPerPixel;
-		const visibleHeight = state.canvas.clientHeight * unitPerPixel;
+		const { bounds, visibleX, visibleY, visibleWidth, visibleHeight } = geometry;
 		const left = bounds.x * state.scale + state.tx;
 		const top = bounds.y * state.scale + state.ty;
 		const right = (bounds.x + bounds.width) * state.scale + state.tx;

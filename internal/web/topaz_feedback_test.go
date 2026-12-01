@@ -12,6 +12,7 @@ import (
 	"github.com/aserto-dev/go-topaz-ui/internal/web"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/backend"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/domain"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/timeouts"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -79,7 +80,7 @@ func (a *feedbackAuthorizer) Query(context.Context, domain.AuthorizerQueryReques
 	return &domain.AuthorizerQueryResponse{Response: &result}, a.runErr
 }
 
-// Standalone and embedded routes both give Topaz an 8-second deadline.
+// Standalone and embedded routes both apply the shared Topaz timeout.
 // A wrapped gRPC Unavailable becomes HTTP 503.
 // The next request returns the normal page once the fake recovers.
 func TestTopazFeedbackInBothServerModes(t *testing.T) {
@@ -103,7 +104,9 @@ func TestTopazFeedbackInBothServerModes(t *testing.T) {
 			rec := serveConsoleRequest(mux, http.MethodGet, web.AuthorizerModulesPath, "#workspace", "")
 			assertOutageFragment(t, rec, http.StatusServiceUnavailable, "#app-feedback", "Topaz is unavailable.")
 
-			if authorizer.deadline.Before(started.Add(8*time.Second)) || authorizer.deadline.After(time.Now().Add(8*time.Second)) {
+			earliest := started.Add(timeouts.TopazRequest)
+			latest := time.Now().Add(timeouts.TopazRequest)
+			if authorizer.deadline.Before(earliest) || authorizer.deadline.After(latest) {
 				t.Fatalf("unexpected deadline %v", authorizer.deadline)
 			}
 
@@ -143,6 +146,7 @@ func TestTopazOutageFullPageAndHistory(t *testing.T) {
 	mux := web.NewWebMux(&backend.Client{Authorizer: &feedbackAuthorizer{
 		err: status.Error(codes.DeadlineExceeded, "upstream details"),
 	}})
+	browserTimeoutMeta := fmt.Sprintf(`<meta name="app-request-timeout" content="%d">`, timeouts.BrowserRequest.Milliseconds())
 
 	for _, history := range []bool{false, true} {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, web.AuthorizerModulesPath, nil)
@@ -158,7 +162,13 @@ func TestTopazOutageFullPageAndHistory(t *testing.T) {
 			t.Fatalf("history=%t got status %d with headers %v", history, rec.Code, rec.Header())
 		}
 
-		for _, want := range []string{"<!doctype html>", `id="app-feedback"`, `id="refresh-button"`, "Topaz took too long to respond."} {
+		for _, want := range []string{
+			"<!doctype html>",
+			`id="app-feedback"`,
+			`id="refresh-button"`,
+			"Topaz took too long to respond.",
+			browserTimeoutMeta,
+		} {
 			if !strings.Contains(rec.Body.String(), want) {
 				t.Errorf("history=%t response missing %q", history, want)
 			}

@@ -10,6 +10,7 @@ import (
 	"github.com/aserto-dev/go-topaz-ui/internal/web/backend"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/directory"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/timeouts"
 )
 
 const (
@@ -22,7 +23,6 @@ const (
 	directoryObjectsPath    = partials.ObjectsPath
 	authorizerModulesPath   = "/ui/authorizer/modules"
 	authorizerEvaluatorPath = "/ui/authorizer/evaluator"
-	topazRequestTimeout     = 8 * time.Second
 )
 
 func ServeWeb(addr string) error {
@@ -66,7 +66,7 @@ func serveWeb(addr string, mux *http.ServeMux, closeClients func() error) error 
 
 		mux.ServeHTTP(w, r)
 	})
-	server.ReadHeaderTimeout = 5 * time.Second
+	server.ReadHeaderTimeout = timeouts.ReadHeader
 
 	log.Printf("serving web UI on http://%s", addr)
 
@@ -75,7 +75,7 @@ func serveWeb(addr string, mux *http.ServeMux, closeClients func() error) error 
 
 // RegisterHandlersWithClient registers all handlers given a client.
 func RegisterHandlersWithClient(mux *http.ServeMux, client *backend.Client) error {
-	registerHandlers(mux, client, topazRequestTimeout)
+	registerHandlers(mux, client, timeouts.TopazRequest)
 
 	return nil
 }
@@ -106,7 +106,7 @@ func newWebMuxWithStaticHandler(client *backend.Client, staticHandler http.Handl
 	mux.Handle("/static/", staticHandler)
 	mux.HandleFunc("/", handleIndex)
 
-	registerHandlers(mux, client, topazRequestTimeout)
+	registerHandlers(mux, client, timeouts.TopazRequest)
 
 	return mux
 }

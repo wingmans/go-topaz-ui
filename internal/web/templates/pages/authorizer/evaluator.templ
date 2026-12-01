@@ -11,7 +11,7 @@ templ EvaluatorError(message string) {
 
 templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTool string) {
 	<section class="page page-workspace authorizer-evaluator">
-		<form class="authorizer-evaluator-form" method="get" hx-get="/ui/authorizer/evaluator" hx-target="#content" hx-trigger="change from:select, submit" hx-swap="innerHTML" hx-push-url="true">
+		<form class="evaluator-form" method="get" hx-get="/ui/authorizer/evaluator" hx-target="#content" hx-trigger="change from:select, submit" hx-swap="innerHTML" hx-push-url="true">
 			@partials.PageHeader("evaluator-toolbar") {
 				<label class="evaluator-request-selector">
 					<span>Request:</span>

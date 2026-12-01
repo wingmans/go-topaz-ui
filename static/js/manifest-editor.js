@@ -3,7 +3,6 @@
 
 	var editor;
 	var editorContainer;
-	var initialValue = "";
 	var yamlLanguageConfigured = false;
 	var yamlThemeDefined = false;
 	var yamlLanguageID = "planbee-yaml";
@@ -167,11 +166,8 @@
 		var panel = document.querySelector(".model-manifest-panel");
 		var layout = document.querySelector(".model-detail-layout");
 
-		if (!form) {
+		if (!form || !source) {
 			return;
-		}
-		if (source) {
-			initialValue = source.value;
 		}
 
 		form.hidden = false;
@@ -187,23 +183,23 @@
 			editor.layout();
 			editor.focus();
 		} else {
-			document.getElementById("manifest-source").focus();
+			source.focus();
 		}
 	}
 
 	function closeEditor() {
 		var form = document.querySelector("[data-manifest-editor-form]");
+		var source = document.getElementById("manifest-source");
 		var panel = document.querySelector(".model-manifest-panel");
 		var layout = document.querySelector(".model-detail-layout");
 
-		if (!form) {
+		if (!form || !source) {
 			return;
 		}
 
+		source.value = source.defaultValue;
 		if (editor) {
-			editor.setValue(initialValue);
-		} else {
-			document.getElementById("manifest-source").value = initialValue;
+			editor.setValue(source.value);
 		}
 		form.hidden = false;
 		if (panel) {
@@ -224,7 +220,6 @@
 			return;
 		}
 
-		initialValue = source.value;
 		var editing = form.dataset.manifestEditing === "true";
 		setEditing(editing);
 

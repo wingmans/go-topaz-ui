@@ -1,7 +1,10 @@
 package base
 
 import (
+	"strconv"
+
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
+	"github.com/aserto-dev/go-topaz-ui/internal/web/timeouts"
 
 	templpkg "github.com/a-h/templ"
 )
@@ -13,7 +16,7 @@ templ IndexPage(activeSection string, theme string, workspace templpkg.Component
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<meta name="htmx-config" content='{"defaultTimeout":0}'/>
-			<meta name="app-request-timeout" content="15000"/>
+			<meta name="app-request-timeout" content={ strconv.FormatInt(timeouts.BrowserRequest.Milliseconds(), 10) }/>
 			<title>Topaz Relations</title>
 			<link rel="icon" type="image/svg+xml" href="/static/image/planb_logo.svg"/>
 			<link rel="stylesheet" href="/static/css/app.css"/>
@@ -121,7 +124,7 @@ templ ContentUpdate(toolbar templpkg.Component, content templpkg.Component) {
 
 templ SectionActions(refreshPath string, refreshTarget string) {
 	<div class="section-actions">
-		@RefreshButton(refreshPath, refreshTarget)
+		@RefreshButton(refreshPath, refreshTarget, false)
 	</div>
 }
 
@@ -132,29 +135,16 @@ templ ModelSectionActions(refreshPath string) {
 			<span class="manifest-edit-icon">✎</span>
 			Edit manifest
 		</button>
-		@ModelRefreshButton(refreshPath)
+		@RefreshButton(refreshPath, "#content", true)
 	</div>
 }
 
-templ ModelRefreshButton(refreshPath string) {
+templ RefreshButton(refreshPath string, refreshTarget string, modelRefresh bool) {
 	<button
 		id="refresh-button"
 		class="button"
 		type="button"
-		data-model-refresh
-		hx-get={ refreshPath }
-		hx-target="#content"
-		hx-swap="innerHTML"
-	>
-		Refresh
-	</button>
-}
-
-templ RefreshButton(refreshPath string, refreshTarget string) {
-	<button
-		id="refresh-button"
-		class="button"
-		type="button"
+		data-model-refresh?={ modelRefresh }
 		hx-get={ refreshPath }
 		hx-target={ refreshTarget }
 		hx-swap="innerHTML"
