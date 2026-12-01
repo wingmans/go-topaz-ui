@@ -14,28 +14,30 @@ templ ObjectsRowsError(message string) {
 templ ObjectsPage(view ObjectsView) {
 	<section class="page page-workspace objects-page">
 		<div class="objects-layout">
-			<form
-				class="page-header filter-strip objects-filter-strip"
-				hx-get="/ui/directory/objects"
-				hx-target="#content"
-				hx-trigger="change from:select, submit"
-				hx-swap="innerHTML"
-				hx-push-url="true"
-			>
-				<button class="button button-primary objects-add-button" type="button" data-open-objects-dialog data-dialog="#objects-create-dialog" disabled?={ view.Type == "" }>+ Add</button>
-				<label>
-					<span>Object Type</span>
-					<select name="object_type">
-						for _, option := range view.ObjectTypeOptions {
-							<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
-						}
-					</select>
-				</label>
-				<label>
-					<span>Object ID</span>
-					@partials.FilterSearchInput("object_id", view.ObjectID, "Any object", view.Type == "")
-				</label>
-			</form>
+			@partials.PageHeader("") {
+				<form
+					class="filter-strip objects-filter-strip"
+					hx-get="/ui/directory/objects"
+					hx-target="#content"
+					hx-trigger="change from:select, submit"
+					hx-swap="innerHTML"
+					hx-push-url="true"
+				>
+					<button class="button button-primary objects-add-button" type="button" data-open-objects-dialog data-dialog="#objects-create-dialog" disabled?={ view.Type == "" }>+ Add</button>
+					<label>
+						<span>Object Type</span>
+						<select name="object_type">
+							for _, option := range view.ObjectTypeOptions {
+								<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
+							}
+						</select>
+					</label>
+					<label>
+						<span>Object ID</span>
+						@partials.FilterSearchInput("object_id", view.ObjectID, "Any object", view.Type == "")
+					</label>
+				</form>
+			}
 			if len(view.Rows) == 0 && view.NextPageURL == "" {
 				<div class="object-empty">
 					<strong>No objects found.</strong>

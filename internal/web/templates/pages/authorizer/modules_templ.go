@@ -57,7 +57,7 @@ func ModulesPage(view ModulesView) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = partials.PanelHeader("Modules", "Loaded policy modules and their definitions.").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = partials.PageHeading("Modules", "Loaded policy modules and their definitions.").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

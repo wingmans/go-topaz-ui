@@ -48,7 +48,7 @@ func TestPageRenderModeFor(t *testing.T) {
 }
 
 func TestSectionPageResponseContract(t *testing.T) {
-	content := partials.PanelHeader("Content marker", "Rendered content")
+	content := partials.PageHeading("Content marker", "Rendered content")
 	toolbar := base.SectionActions("/refresh", "#content")
 	workspace := base.DirectoryWorkspace("relations", content, toolbar)
 

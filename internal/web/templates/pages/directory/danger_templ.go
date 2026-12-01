@@ -28,11 +28,11 @@ func DangerZonePage(deleteURL string, success string, errorMessage string) templ
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"page page-scroll detail-panel danger-zone-page\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"page page-workspace danger-zone-page\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = partials.PanelHeader("Danger Zone", "Manage destructive Directory operations.").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = partials.PageHeading("Danger Zone", "Manage destructive Directory operations.").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

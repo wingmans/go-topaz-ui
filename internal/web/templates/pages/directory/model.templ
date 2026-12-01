@@ -10,25 +10,31 @@ templ ModelError(message string) {
 }
 
 templ ModelDetail(manifest string, view graphmodel.View, message string, editing bool) {
-	<section class={ "page page-workspace " + ModelLayoutClass(editing) }>
-		<section class="detail-panel model-graph-panel">
-			@graphviewer.Viewer(view)
-		</section>
-		<div
-			class="model-resize-handle"
-			data-model-resize-handle
-			tabindex="0"
-			hidden?={ !editing }
-		></div>
-		<section class="detail-panel model-manifest-panel" hidden?={ !editing }>
-			@ManifestEditor(manifest, message, editing)
-		</section>
+	<section class="page page-workspace model-page">
+		@partials.PageHeading("Model", "")
+		<div class={ ModelLayoutClass(editing) }>
+			<section class="detail-panel model-graph-panel">
+				@graphviewer.Viewer(view)
+			</section>
+			<div
+				class="model-resize-handle"
+				data-model-resize-handle
+				tabindex="0"
+				hidden?={ !editing }
+			></div>
+			<section class="detail-panel model-manifest-panel" hidden?={ !editing }>
+				@ManifestEditor(manifest, message, editing)
+			</section>
+		</div>
 	</section>
 }
 
 templ ModelEditor(manifest string, message string) {
-	<section class="detail-panel">
-		@ManifestEditor(manifest, message, true)
+	<section class="page page-workspace model-page">
+		@partials.PageHeading("Model", "")
+		<section class="detail-panel">
+			@ManifestEditor(manifest, message, true)
+		</section>
 	</section>
 }
 
@@ -50,7 +56,7 @@ templ ManifestEditor(manifest string, message string, editing bool) {
 				<span>{ message }</span>
 			</div>
 		}
-		<header class="page-header manifest-editor-actions" data-manifest-editor-actions hidden?={ !editing }>
+		<header class="manifest-editor-actions" data-manifest-editor-actions hidden?={ !editing }>
 			<button class="button button-primary" type="submit">Save</button>
 			<button class="button" type="button" data-manifest-cancel>Cancel</button>
 		</header>

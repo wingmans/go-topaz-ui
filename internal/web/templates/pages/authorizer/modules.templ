@@ -8,7 +8,7 @@ templ ModulesError(message string) {
 
 templ ModulesPage(view ModulesView) {
 	<section class="page page-workspace modules-page">
-		@partials.PanelHeader("Modules", "Loaded policy modules and their definitions.")
+		@partials.PageHeading("Modules", "Loaded policy modules and their definitions.")
 		if len(view.Modules) == 0 {
 			<div class="page-empty notice">
 				<strong>No modules found.</strong>

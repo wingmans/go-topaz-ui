@@ -2,13 +2,21 @@ package partials
 
 import templpkg "github.com/a-h/templ"
 
-templ PanelHeader(title string, description string) {
-	<header class="panel-toolbar page-header">
-		<div class="page-header-copy">
-			<h2>{ title }</h2>
-			<p class="muted">{ description }</p>
-		</div>
+templ PageHeader(className string) {
+	<header class={ "page-header", className }>
+		{ children... }
 	</header>
+}
+
+templ PageHeading(title string, description string) {
+	@PageHeader("") {
+		<div class="page-header-copy">
+			<h1>{ title }</h1>
+			if description != "" {
+				<p class="muted">{ description }</p>
+			}
+		</div>
+	}
 }
 
 // PageError renders a page-level error message with a title and message.

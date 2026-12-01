@@ -3,8 +3,8 @@ package directory
 import "github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
 
 templ DangerZonePage(deleteURL string, success string, errorMessage string) {
-	<section class="page page-scroll detail-panel danger-zone-page">
-		@partials.PanelHeader("Danger Zone", "Manage destructive Directory operations.")
+	<section class="page page-workspace danger-zone-page">
+		@partials.PageHeading("Danger Zone", "Manage destructive Directory operations.")
 		<div class="danger-zone-content">
 			if success != "" {
 				<div class="notice">{ success }</div>
