@@ -1,6 +1,6 @@
 .app-shell {
 	display: grid;
-	grid-template-rows: var(--layout-topbar-height) auto minmax(0, 1fr);
+	grid-template-rows: var(--layout-topbar-height) minmax(0, 1fr);
 	height: 100vh;
 	min-height: 0;
 	overflow: hidden;
@@ -31,8 +31,12 @@
 	color: var(--color-text-muted);
 }
 
-#app-feedback > .notice {
-	margin: var(--space-2) var(--space-6);
+#app-feedback {
+	position: fixed;
+	inset-inline-end: var(--space-4);
+	inset-block-end: var(--space-4);
+	inline-size: min(28rem, calc(100% - 2 * var(--space-4)));
+	z-index: 2;
 }
 
 .dialog-progress {
@@ -211,7 +215,7 @@ dialog.htmx-request .dialog-progress {
 
 @media (max-width: 720px) {
 	.app-shell {
-		grid-template-rows: auto 1fr;
+		grid-template-rows: auto minmax(0, 1fr);
 	}
 
 	.topbar {
