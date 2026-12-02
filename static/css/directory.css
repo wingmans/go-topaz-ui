@@ -203,21 +203,8 @@
 	transform-origin: left center;
 }
 
-.filter-strip {
-	/* Relations divides the available width between six fields and five gaps. */
-	--directory-filter-width: max(140px, calc((100% - 5 * var(--space-4)) / 6));
-
-	display: grid;
-	grid-template-columns: repeat(6, var(--directory-filter-width));
-	align-items: center;
-	gap: var(--space-4);
-	width: 100%;
-	min-width: 0;
-	overflow-x: auto;
-}
-
 .objects-filter-strip {
-	grid-template-columns: repeat(2, var(--directory-filter-width)) minmax(max-content, 1fr);
+	grid-template-columns: repeat(2, var(--filter-field-width)) minmax(max-content, 1fr);
 }
 
 .objects-add-button {
@@ -338,27 +325,6 @@
 	flex: 1;
 }
 
-.filter-strip > :is(label, .filter-search-field) {
-	display: grid;
-	align-content: center;
-	gap: var(--space-1);
-	min-width: 0;
-	color: var(--color-text-muted);
-	font-size: 13px;
-	font-weight: var(--font-weight-bold);
-	line-height: var(--line-height-tight);
-}
-
-.filter-strip select {
-	width: 100%;
-	min-height: var(--control-height);
-	border: 1px solid var(--color-border-strong);
-	border-radius: var(--radius-control);
-	padding: 0 var(--space-3);
-	background: var(--color-surface-canvas);
-	color: var(--color-text-primary);
-}
-
 .object-empty {
 	padding: var(--space-4);
 }
@@ -379,19 +345,6 @@
 	min-width: 0;
 	height: 100%;
 	overflow: hidden;
-}
-
-.directory-evaluator-filter-strip {
-	grid-template-columns: var(--directory-filter-width) max-content minmax(0, 1fr) calc((100% - var(--evaluator-column-gap)) / 2);
-	grid-template-areas: ". run . output";
-}
-
-.directory-evaluator-filter-strip .evaluator-run-button {
-	align-self: end;
-}
-
-.directory-evaluator-filter-strip .evaluator-output-label {
-	padding-inline-start: calc(var(--space-6) + 1px);
 }
 
 .evaluator-body {
@@ -496,15 +449,6 @@
 }
 
 @media (max-width: 900px) {
-	.directory-evaluator-filter-strip {
-		grid-template-columns: var(--directory-filter-width) max-content max-content;
-		grid-template-areas: ". run output";
-	}
-
-	.directory-evaluator-filter-strip .evaluator-output-label {
-		padding-inline-start: 0;
-	}
-
 	.evaluator-body,
 	.evaluator-field-grid {
 		grid-template-columns: 1fr;

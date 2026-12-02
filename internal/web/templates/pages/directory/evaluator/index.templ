@@ -16,23 +16,16 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 			method="get"
 			hx-get="/ui/directory/evaluator"
 			hx-target="#content"
-			hx-trigger="change from:select, submit"
+			hx-trigger="change target:select, submit"
 			hx-swap="innerHTML"
 			hx-push-url="true"
 		>
-			@partials.PageHeader("") {
-				<div class="filter-strip directory-evaluator-filter-strip">
-					<label>
-						<span>Request</span>
-						<select name="request">
-							for _, option := range view.RequestOptions {
-								<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
-							}
-						</select>
-					</label>
-					<button class="button button-primary evaluator-run-button" type="submit" name="run" value="1" disabled?={ !view.CanRun }>Run</button>
-					<strong class="evaluator-output-label">Output:</strong>
-				</div>
+			@partials.EvaluatorPageHeader(!view.CanRun) {
+				<select name="request">
+					for _, option := range view.RequestOptions {
+						<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
+					}
+				</select>
 			}
 			<div class="evaluator-body">
 				<div class="evaluator-left">
@@ -41,7 +34,7 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 							if view.ShowSubject {
 								<label class="evaluator-field evaluator-subject-type">
 									<span>Subject Type</span>
-					<select class="evaluator-control" name="subject_type">
+									<select class="evaluator-control" name="subject_type">
 										for _, option := range view.SubjectTypes {
 											<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
 										}
@@ -49,7 +42,7 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 								</label>
 								<label class="evaluator-field evaluator-subject">
 									<span>Subject ID</span>
-					<select class="evaluator-control" name="subject_id">
+									<select class="evaluator-control" name="subject_id">
 										for _, option := range view.Subjects {
 											<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
 										}
@@ -59,7 +52,7 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 							if view.ShowObjectType {
 								<label class="evaluator-field evaluator-object-type">
 									<span>Object Type</span>
-					<select class="evaluator-control" name="object_type">
+									<select class="evaluator-control" name="object_type">
 										for _, option := range view.ObjectTypes {
 											<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
 										}
@@ -69,7 +62,7 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 							if view.ShowObjectID {
 								<label class="evaluator-field evaluator-instance">
 									<span>Instance</span>
-					<select class="evaluator-control" name="object_id">
+									<select class="evaluator-control" name="object_id">
 										for _, option := range view.Objects {
 											<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
 										}
@@ -79,7 +72,7 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 							if view.ShowRelation {
 								<label class="evaluator-field evaluator-relation">
 									<span>Relation</span>
-					<select class="evaluator-control" name="relation">
+									<select class="evaluator-control" name="relation">
 										<option value="" selected?={ view.Relation == "" }>All</option>
 										for _, group := range view.RelationGroups {
 											if len(group.Options) > 0 {
@@ -95,7 +88,7 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 							}
 							if view.Request == "check" {
 								<label class="evaluator-field evaluator-trace-option">
-									<input type="checkbox" name="trace" value="1" checked?={ view.Trace } />
+									<input type="checkbox" name="trace" value="1" checked?={ view.Trace }/>
 									<span>Trace</span>
 								</label>
 							}

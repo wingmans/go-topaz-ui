@@ -105,6 +105,7 @@ func TestTopazFeedbackInBothServerModes(t *testing.T) {
 			assertOutageFragment(t, rec, http.StatusServiceUnavailable, "#app-feedback", "Topaz is unavailable.")
 
 			earliest := started.Add(timeouts.TopazRequest)
+
 			latest := time.Now().Add(timeouts.TopazRequest)
 			if authorizer.deadline.Before(earliest) || authorizer.deadline.After(latest) {
 				t.Fatalf("unexpected deadline %v", authorizer.deadline)
@@ -122,7 +123,8 @@ func TestTopazFeedbackInBothServerModes(t *testing.T) {
 
 // A pagination request reads the manifest, then fetches relations.
 // Both calls share the same deadline.
-// The second call waits until the 15 ms test deadline expires, and Go can still render the 504 message because the HTTP rendering context stays alive.
+// The second call waits until the 15 ms test deadline expires, and Go can still render
+// the 504 message because the HTTP rendering context stays alive.
 func TestTopazDeadlineKeepsRenderingContextAlive(t *testing.T) {
 	directory := &feedbackDirectory{}
 	directory.relations = func(ctx context.Context) error {

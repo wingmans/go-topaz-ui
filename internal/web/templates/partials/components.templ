@@ -19,12 +19,25 @@ templ PageHeading(title string, description string) {
 	}
 }
 
+templ EvaluatorPageHeader(runDisabled bool) {
+	@PageHeader("") {
+		<div class="filter-strip evaluator-toolbar">
+			<label>
+				<span>Request</span>
+				{ children... }
+			</label>
+			<button class="button button-primary evaluator-run-button" type="submit" name="run" value="1" disabled?={ runDisabled }>Run</button>
+		</div>
+	}
+}
+
 // PageError renders a page-level error message with a title and message.
 templ PageError(title string, message string) {
 	<section class="page page-error">
 		@FeedbackMessage(title, message)
 	</section>
 }
+
 // FeedbackMessage renders a feedback message with a title and detail.
 templ FeedbackMessage(title string, detail string) {
 	<div class="notice error">
@@ -34,6 +47,7 @@ templ FeedbackMessage(title string, detail string) {
 		}
 	</div>
 }
+
 // DialogFeedback renders a feedback section for a dialog with a given ID.
 templ DialogFeedback(dialogID string) {
 	<span class="request-progress dialog-progress" role="status">Waiting for Topaz…</span>

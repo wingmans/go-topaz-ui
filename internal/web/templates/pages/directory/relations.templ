@@ -7,7 +7,7 @@ templ RelationsError(message string) {
 }
 
 templ RelationsRowsError(message string) {
-	@partials.PagingErrorRow("6", "Could not load more relations: " + message)
+	@partials.PagingErrorRow("6", "Could not load more relations: "+message)
 }
 
 templ RelationsPage(view RelationsView) {
@@ -17,7 +17,7 @@ templ RelationsPage(view RelationsView) {
 				class="filter-strip"
 				hx-get="/ui/directory/relations"
 				hx-target="#content"
-				hx-trigger="change from:select, submit"
+				hx-trigger="change target:select, submit"
 				hx-swap="innerHTML"
 				hx-push-url="true"
 			>

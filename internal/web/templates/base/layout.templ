@@ -10,7 +10,7 @@ import (
 )
 
 templ IndexPage(activeSection string, theme string, workspace templpkg.Component) {
-	<!doctype html>
+	<!DOCTYPE html>
 	<html lang="en" data-theme={ theme }>
 		<head>
 			<meta charset="utf-8"/>
@@ -40,7 +40,7 @@ templ IndexPage(activeSection string, theme string, workspace templpkg.Component
 							<img class="brand-logo" src="/static/image/planb_logo.svg" alt="Planbee"/>
 							<span class="brand-name">Planbee</span>
 						</a>
-					<nav class="app-switcher">
+						<nav class="app-switcher">
 							<a
 								class={ partials.ActiveClass("app-switch", activeSection == "authorizer") }
 								href="/ui/authorizer/modules"
@@ -109,7 +109,7 @@ templ SectionWorkspace(sidebar templpkg.Component, toolbar templpkg.Component, c
 		<div id="section-actions">
 			@toolbar
 		</div>
-				<main id="content" class="content">
+		<main id="content" class="content">
 			@content
 		</main>
 	</div>

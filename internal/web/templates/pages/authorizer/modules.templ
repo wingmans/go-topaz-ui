@@ -36,15 +36,17 @@ templ ModulesPage(view ModulesView) {
 				<div class="modules-column modules-definition-column">
 					<div class="modules-column-header">Definition</div>
 					<div class="modules-definition">
-						<pre class="rego-code"><code>
-							for _, line := range view.Definition {
-								<span class="rego-line">
-									for _, token := range line.Tokens {
-										<span class={ token.Class }>{ token.Text }</span>
-									}
-								</span>
-							}
-						</code></pre>
+						<pre class="rego-code">
+							<code>
+								for _, line := range view.Definition {
+									<span class="rego-line">
+										for _, token := range line.Tokens {
+											<span class={ token.Class }>{ token.Text }</span>
+										}
+									</span>
+								}
+							</code>
+						</pre>
 					</div>
 				</div>
 			</div>

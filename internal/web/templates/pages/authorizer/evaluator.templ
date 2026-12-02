@@ -11,18 +11,13 @@ templ EvaluatorError(message string) {
 
 templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTool string) {
 	<section class="page page-workspace authorizer-evaluator">
-		<form class="evaluator-form" method="get" hx-get="/ui/authorizer/evaluator" hx-target="#content" hx-trigger="change from:select, submit" hx-swap="innerHTML" hx-push-url="true">
-			@partials.PageHeader("evaluator-toolbar") {
-				<label class="evaluator-request-selector">
-					<span>Request:</span>
-					<select name="operation">
-						for _, option := range view.OperationOptions {
-							<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
-						}
-					</select>
-				</label>
-				<button class="button button-primary evaluator-run-button" type="submit" name="run" value="1">Run</button>
-				<strong class="evaluator-output-label">Output:</strong>
+		<form class="evaluator-form" method="get" hx-get="/ui/authorizer/evaluator" hx-target="#content" hx-trigger="change target:select, submit" hx-swap="innerHTML" hx-push-url="true">
+			@partials.EvaluatorPageHeader(false) {
+				<select name="operation">
+					for _, option := range view.OperationOptions {
+						<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
+					}
+				</select>
 			}
 			<div class="authorizer-evaluator-grid">
 				<div class="authorizer-evaluator-fields">
@@ -36,37 +31,37 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 						</select>
 					</label>
 					if view.IdentityType != "IDENTITY_TYPE_NONE" {
-					<label class="evaluator-field">
-						<span>{ view.IdentityLabel }</span>
-						<input class="evaluator-control" name="identity" value={ view.Identity } placeholder={ view.IdentityHint } />
-					</label>
+						<label class="evaluator-field">
+							<span>{ view.IdentityLabel }</span>
+							<input class="evaluator-control" name="identity" value={ view.Identity } placeholder={ view.IdentityHint }/>
+						</label>
 					}
 					if view.Operation == "QUERY" && view.IdentityType == "IDENTITY_TYPE_NONE" {
 						<h2 class="evaluator-section-title">Options</h2>
 						<div class="authorizer-evaluator-checks">
-							<label><input type="checkbox" name="trace" value="1" checked?={ view.Trace } /> Trace</label>
-							<label><input type="checkbox" name="trace_summary" value="1" checked?={ view.TraceSummary } /> Trace Summary</label>
-							<label><input type="checkbox" name="metrics" value="1" checked?={ view.Metrics } /> Metrics</label>
+							<label><input type="checkbox" name="trace" value="1" checked?={ view.Trace }/> Trace</label>
+							<label><input type="checkbox" name="trace_summary" value="1" checked?={ view.TraceSummary }/> Trace Summary</label>
+							<label><input type="checkbox" name="metrics" value="1" checked?={ view.Metrics }/> Metrics</label>
 						</div>
 					}
 					<h2 class="evaluator-section-title">Policy Context</h2>
 					<div class="evaluator-subfield">
-					if len(view.PolicyPaths) > 0 {
+						if len(view.PolicyPaths) > 0 {
+							<label class="evaluator-field">
+								<span>Path</span>
+								<select class="evaluator-control" name="policy_path">
+									for _, option := range view.PolicyPaths {
+										<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
+									}
+								</select>
+							</label>
+						} else {
+							<label class="evaluator-field"><span>Path</span><input class="evaluator-control" name="policy_path" value={ view.PolicyPath } placeholder="e.g. todo.check"/></label>
+						}
 						<label class="evaluator-field">
-							<span>Path</span>
-							<select class="evaluator-control" name="policy_path">
-								for _, option := range view.PolicyPaths {
-									<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
-								}
-							</select>
+							<span>Decisions</span>
+							<input class="evaluator-control" name="decisions" value={ view.Decisions } placeholder='["allowed"]'/>
 						</label>
-					} else {
-						<label class="evaluator-field"><span>Path</span><input class="evaluator-control" name="policy_path" value={ view.PolicyPath } placeholder="e.g. todo.check" /></label>
-					}
-					<label class="evaluator-field">
-						<span>Decisions</span>
-						<input class="evaluator-control" name="decisions" value={ view.Decisions } placeholder='["allowed"]' />
-					</label>
 					</div>
 					if view.Operation == "DECISIONTREE" {
 						<label class="evaluator-field">

@@ -309,38 +309,45 @@ h3 {
 	font-weight: var(--font-weight-regular);
 }
 
-.evaluator-form {
+.filter-strip {
+	/* Match the six equally spaced Directory Relations fields. */
+	--filter-field-width: max(140px, calc((100% - 5 * var(--space-4)) / 6));
+
 	display: grid;
-	grid-template-rows: auto minmax(0, 1fr);
-	height: 100%;
-	gap: 0;
-}
-
-.evaluator-request-selector {
-	grid-area: request;
-	display: flex;
+	grid-template-columns: repeat(6, var(--filter-field-width));
 	align-items: center;
-	gap: var(--space-3);
+	gap: var(--space-4);
+	width: 100%;
 	min-width: 0;
+	overflow-x: auto;
 }
 
-.evaluator-request-selector>span,
-.evaluator-output-label {
-	color: var(--color-text-primary);
-	font-size: var(--font-size-heading);
+.filter-strip > :is(label, .filter-search-field) {
+	display: grid;
+	align-content: center;
+	gap: var(--space-1);
+	min-width: 0;
+	color: var(--color-text-muted);
+	font-size: 13px;
 	font-weight: var(--font-weight-bold);
-	text-transform: uppercase;
+	line-height: var(--line-height-tight);
 }
 
-.evaluator-request-selector select {
-	min-width: 0;
+.filter-strip select {
+	width: 100%;
 	min-height: var(--control-height);
 	border: 1px solid var(--color-border-strong);
 	border-radius: var(--radius-control);
 	padding: 0 var(--space-3);
 	background: var(--color-surface-canvas);
 	color: var(--color-text-primary);
-	max-width: 280px;
+}
+
+.evaluator-form {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	height: 100%;
+	gap: 0;
 }
 
 .evaluator-field {
@@ -381,11 +388,7 @@ textarea.evaluator-control {
 }
 
 .evaluator-toolbar {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-	grid-template-areas: "request run output .";
-	align-items: center;
-	gap: var(--space-5);
+	grid-template-columns: var(--filter-field-width) max-content;
 }
 
 .evaluator-json-panel {
@@ -552,12 +555,7 @@ textarea.evaluator-control {
 }
 
 .evaluator-run-button {
-	grid-area: run;
-	justify-self: start;
-}
-
-.evaluator-output-label {
-	grid-area: output;
+	align-self: end;
 	justify-self: start;
 }
 
@@ -569,14 +567,6 @@ textarea.evaluator-control {
 @media (max-width: 900px) {
 	.evaluator-form {
 		height: auto;
-	}
-
-	.evaluator-toolbar {
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-areas:
-			"request run"
-			"output output";
-		row-gap: var(--space-1);
 	}
 }
 

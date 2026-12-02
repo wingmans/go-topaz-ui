@@ -94,7 +94,7 @@ func RelationsPage(view RelationsView) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<form class=\"filter-strip\" hx-get=\"/ui/directory/relations\" hx-target=\"#content\" hx-trigger=\"change from:select, submit\" hx-swap=\"innerHTML\" hx-push-url=\"true\"><label><span>Object Type</span> <select name=\"object_type\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<form class=\"filter-strip\" hx-get=\"/ui/directory/relations\" hx-target=\"#content\" hx-trigger=\"change target:select, submit\" hx-swap=\"innerHTML\" hx-push-url=\"true\"><label><span>Object Type</span> <select name=\"object_type\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

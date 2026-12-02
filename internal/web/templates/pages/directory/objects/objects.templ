@@ -8,7 +8,7 @@ templ ObjectsError(message string) {
 }
 
 templ ObjectsRowsError(message string) {
-	@partials.PagingErrorRow("3", "Could not load more objects: " + message)
+	@partials.PagingErrorRow("3", "Could not load more objects: "+message)
 }
 
 templ ObjectsPage(view ObjectsView) {
@@ -19,7 +19,7 @@ templ ObjectsPage(view ObjectsView) {
 					class="filter-strip objects-filter-strip"
 					hx-get={ partials.ObjectsPath }
 					hx-target="#content"
-					hx-trigger="change from:select, submit"
+					hx-trigger="change target:select, submit"
 					hx-swap="innerHTML"
 					hx-push-url="true"
 					hx-sync="closest .objects-layout:replace"
@@ -33,7 +33,7 @@ templ ObjectsPage(view ObjectsView) {
 						</select>
 					</label>
 					@partials.FilterSearchInput("object_id", "Object ID", view.ObjectID, "Any object", view.Type == "")
-						<button class="button button-primary objects-add-button" type="button" data-open-dialog data-dialog="#objects-create-dialog" disabled?={ view.Type == "" }>+ Add</button>
+					<button class="button button-primary objects-add-button" type="button" data-open-dialog data-dialog="#objects-create-dialog" disabled?={ view.Type == "" }>+ Add</button>
 				</form>
 			}
 			if len(view.Rows) == 0 && view.NextPageURL == "" {
@@ -69,19 +69,19 @@ templ ObjectsRows(view ObjectsView) {
 		<tr>
 			<td>{ object.Type }</td>
 			<td>
-					<a
-						href={ href }
-						hx-get={ href }
-						hx-target="#objects-detail"
-						hx-swap="outerHTML"
-						hx-push-url="true"
-						hx-sync="closest .objects-layout:replace"
-						data-object-type={ object.Type }
-						data-object-id={ object.ID }
-						if view.ObjectsDetail != nil && view.ObjectsDetail.ObjectType == object.Type && view.ObjectsDetail.ObjectID == object.ID {
-							aria-current="true"
-						}
-					><code>{ object.ID }</code></a>
+				<a
+					href={ href }
+					hx-get={ href }
+					hx-target="#objects-detail"
+					hx-swap="outerHTML"
+					hx-push-url="true"
+					hx-sync="closest .objects-layout:replace"
+					data-object-type={ object.Type }
+					data-object-id={ object.ID }
+					if view.ObjectsDetail != nil && view.ObjectsDetail.ObjectType == object.Type && view.ObjectsDetail.ObjectID == object.ID {
+						aria-current="true"
+					}
+				><code>{ object.ID }</code></a>
 			</td>
 			<td>{ object.DisplayName }</td>
 		</tr>

@@ -1,4 +1,4 @@
-package console
+package console_test
 
 import (
 	"net/http"
@@ -6,16 +6,17 @@ import (
 	"testing"
 
 	"github.com/aserto-dev/go-aserto"
+	console "github.com/aserto-dev/go-topaz-ui"
 )
 
 func TestRegisterHandlersOnExistingMux(t *testing.T) {
 	mux := http.NewServeMux()
-	cfg := &Config{
+	cfg := &console.Config{
 		Authorizer: aserto.Config{Address: "localhost:1", NoTLS: true},
 		Directory:  aserto.Config{Address: "localhost:1", NoTLS: true},
 	}
 
-	cleanup, err := RegisterHandlers(mux, cfg)
+	cleanup, err := console.RegisterHandlers(mux, cfg)
 	if err != nil {
 		t.Fatalf("register handlers: %v", err)
 	}
@@ -32,7 +33,7 @@ func TestRegisterHandlersOnExistingMux(t *testing.T) {
 		"/ui/directory/objects",
 		"/static/css/app.css",
 	} {
-		request := httptest.NewRequest(http.MethodGet, path, nil)
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 
 		_, pattern := mux.Handler(request)
 		if pattern == "" {
