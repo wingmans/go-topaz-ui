@@ -1,6 +1,7 @@
 package authorizer
 
 import (
+	"github.com/aserto-dev/go-topaz-ui/internal/web/jsonview"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/requestcommand"
 	"github.com/aserto-dev/go-topaz-ui/internal/web/templates/partials"
 )
@@ -73,7 +74,15 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 							</select>
 						</label>
 					}
-					<div class="authorizer-evaluator-editors">
+					<div
+						class="authorizer-evaluator-editors"
+						hx-post="/ui/authorizer/evaluator/preview"
+						hx-trigger="input target:textarea delay:250ms"
+						hx-target="#authorizer-request"
+						hx-swap="innerHTML"
+						hx-sync="queue last"
+						hx-indicator="this"
+					>
 						<label class="evaluator-field">
 							<span class="evaluator-section-title">Resource Context</span>
 							<textarea class="evaluator-control" name="resource_context" rows="8" placeholder='{"id":"123"}'>{ view.ResourceContext }</textarea>
@@ -91,12 +100,8 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 					</div>
 				</div>
 				<div class="authorizer-evaluator-output evaluator-output-column">
-					<div class="evaluator-json-panel">
-						<header class="evaluator-panel-header">
-							<span>Request</span>
-							@partials.CopyCommand(commands, copyTool)
-						</header>
-						@partials.JSONBlock(view.RequestJSON, "")
+					<div class="evaluator-json-panel" id="authorizer-request">
+						@EvaluatorRequest(view.RequestJSON, commands, copyTool)
 					</div>
 					<div class="evaluator-json-panel">
 						<header class="evaluator-panel-header">Output</header>
@@ -128,4 +133,12 @@ templ EvaluatorPage(view EvaluatorView, commands requestcommand.Commands, copyTo
 			</div>
 		</form>
 	</section>
+}
+
+templ EvaluatorRequest(requestJSON []jsonview.JSONLine, commands requestcommand.Commands, copyTool string) {
+	<header class="evaluator-panel-header">
+		<span>Request</span>
+		@partials.CopyCommand(commands, copyTool)
+	</header>
+	@partials.JSONBlock(requestJSON, "")
 }

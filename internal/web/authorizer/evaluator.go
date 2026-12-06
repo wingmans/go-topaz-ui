@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"sort"
 	"strings"
 
@@ -56,30 +57,21 @@ type authorizerEvaluatorSelection struct {
 	Metrics         bool
 }
 
-func (h Handler) newEvaluatorView(
-	r *http.Request,
-	modules *domain.AuthorizerListPoliciesResponse,
-) (authorizerpages.EvaluatorView,
-	requestcommand.Commands,
-	error,
-) {
-	query := r.URL.Query()
+func readAuthorizerEvaluatorSelection(values url.Values) authorizerEvaluatorSelection {
 	selection := authorizerEvaluatorSelection{
-		Operation:       authorizerEvaluatorOperation(query.Get("operation")),
-		Identity:        query.Get("identity"),
-		IdentityType:    query.Get("identity_type"),
-		PolicyPath:      query.Get("policy_path"),
-		Decisions:       query.Get("decisions"),
-		ResourceContext: query.Get("resource_context"),
-		Query:           query.Get("query"),
-		Input:           query.Get("input"),
-		PathSeparator:   query.Get("path_separator"),
-		Trace:           query.Get("trace") == "1",
-		TraceSummary:    query.Get("trace_summary") == "1",
-		Metrics:         query.Get("metrics") == "1",
+		Operation:       authorizerEvaluatorOperation(values.Get("operation")),
+		Identity:        values.Get("identity"),
+		IdentityType:    values.Get("identity_type"),
+		PolicyPath:      values.Get("policy_path"),
+		Decisions:       values.Get("decisions"),
+		ResourceContext: values.Get("resource_context"),
+		Query:           values.Get("query"),
+		Input:           values.Get("input"),
+		PathSeparator:   values.Get("path_separator"),
+		Trace:           values.Get("trace") == "1",
+		TraceSummary:    values.Get("trace_summary") == "1",
+		Metrics:         values.Get("metrics") == "1",
 	}
-
-	paths := authorizerEvaluatorPolicyPaths(modules)
 
 	if selection.IdentityType == "" {
 		selection.IdentityType = "IDENTITY_TYPE_NONE"
@@ -92,6 +84,20 @@ func (h Handler) newEvaluatorView(
 	if selection.Operation == authorizerEvaluatorIs && selection.Decisions == "" {
 		selection.Decisions = `["allowed"]`
 	}
+
+	return selection
+}
+
+func (h Handler) newEvaluatorView(
+	r *http.Request,
+	modules *domain.AuthorizerListPoliciesResponse,
+) (authorizerpages.EvaluatorView,
+	requestcommand.Commands,
+	error,
+) {
+	query := r.URL.Query()
+	selection := readAuthorizerEvaluatorSelection(query)
+	paths := authorizerEvaluatorPolicyPaths(modules)
 
 	if selection.PolicyPath == "" && len(paths) > 0 {
 		selection.PolicyPath = paths[0]
@@ -277,6 +283,20 @@ func (h Handler) handleEvaluator(w http.ResponseWriter, r *http.Request) {
 
 	content := authorizerpages.EvaluatorPage(view, commands, r.URL.Query().Get(requestcommand.ToolField))
 	h.renderContent(w, r, "evaluator", content, base.SectionActions(authorizerEvaluatorPath, "#content"))
+}
+
+// EvaluatorPreview renders the draft request from the current form values.
+func EvaluatorPreview(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Invalid evaluator form", http.StatusBadRequest)
+
+		return
+	}
+
+	selection := readAuthorizerEvaluatorSelection(r.PostForm)
+	requestJSON := authorizerEvaluatorJSON(authorizerEvaluatorPayload(selection))
+	copyTool := r.PostForm.Get(requestcommand.ToolField)
+	render.Render(w, r, authorizerpages.EvaluatorRequest(requestJSON, requestcommand.Commands{}, copyTool))
 }
 
 func authorizerEvaluatorOperation(value string) string {

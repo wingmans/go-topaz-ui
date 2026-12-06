@@ -87,6 +87,7 @@ func registerHandlers(mux *http.ServeMux, client *backend.Client, timeout time.D
 	mux.HandleFunc(directoryPath, redirectToDirectoryModel)
 	mux.HandleFunc(directoryPath+"/", redirectToDirectoryModel)
 	mux.HandleFunc(authorizerEvaluatorPath, backend.WithRequestDeadline(authorizerHandler.Evaluator, timeout))
+	mux.HandleFunc("POST "+authorizerEvaluatorPath+"/preview", authorizer.EvaluatorPreview)
 	mux.HandleFunc(authorizerModulesPath, backend.WithRequestDeadline(authorizerHandler.Modules, timeout))
 	mux.HandleFunc(directoryDangerPath, backend.WithRequestDeadline(directoryHandler.DangerZone, timeout))
 	mux.HandleFunc(directoryDangerZonePath, backend.WithRequestDeadline(directoryHandler.DangerZone, timeout))
